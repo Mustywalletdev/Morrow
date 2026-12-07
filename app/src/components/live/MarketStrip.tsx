@@ -14,8 +14,8 @@ export function MarketStrip({ selected, onSelect, className }: { selected?: stri
   const { markets, error } = useMarkets();
   if (error && !markets) return <div className={cn("text-xs text-white/40", className)}>Live prices unavailable: {error}</div>;
   return (
-    <div className={cn("grid grid-cols-3 gap-2", className)}>
-      {(markets ?? [null, null, null]).map((m, i) => {
+    <div className={cn("grid grid-cols-3 gap-2 sm:grid-cols-5", className)}>
+      {(markets ?? [null, null, null, null, null]).map((m, i) => {
         if (!m) return <Skeleton key={i} className="h-[68px] rounded-2xl" />;
         const ch = m.change24h ?? null;
         const Tag = onSelect ? "button" : "div";
