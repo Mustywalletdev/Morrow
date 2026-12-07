@@ -116,7 +116,7 @@ function Detail({ address }: { address: string }) {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card className="overflow-hidden">
           <div className="p-6 md:p-8">
             <div className="flex flex-wrap items-center gap-3">

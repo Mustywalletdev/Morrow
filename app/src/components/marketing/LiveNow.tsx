@@ -13,8 +13,8 @@ const LiveNowData = dynamic(() => import("./LiveNowData"), { ssr: false, loading
 
 export function LiveNow() {
   return (
-    <section id="live" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-24 md:pb-32">
-      <div className="grid gap-8 md:grid-cols-[1fr_1fr] md:items-end">
+    <section id="live" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-16 md:pb-32">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_1fr] md:items-end">
         <Reveal>
           <Eyebrow>Live</Eyebrow>
           <Headline className="mt-5" lead="Not a mockup." rest="Real accounts, right now." />

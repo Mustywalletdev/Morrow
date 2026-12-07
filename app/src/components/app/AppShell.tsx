@@ -238,7 +238,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <LogoMark tone="light" />
             <span className="font-display text-xl font-semibold tracking-[-0.03em]">morrow</span>
           </Link>
-          <NavLinks className="ml-6 hidden md:flex" />
+          <NavLinks className="ml-6 hidden lg:flex" />
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden items-center gap-1.5 rounded-full bg-white/[0.05] px-2.5 py-1 font-mono text-[11px] text-white/60 ring-1 ring-line lg:inline-flex">
               <span className={cn("size-1.5 rounded-full", CLUSTER === "devnet" ? "bg-gain" : "bg-lime")} />
@@ -248,8 +248,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <MoreMenu />
           </div>
         </div>
-        {/* Phones and small tablets: the same tabs on a second row. */}
-        <div className="border-t border-line px-3 py-2 md:hidden">
+        {/* Phones and tablets: the same tabs on a second row. */}
+        <div className="border-t border-line px-3 py-2 lg:hidden">
           <NavLinks fill />
         </div>
       </header>

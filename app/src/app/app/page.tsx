@@ -67,7 +67,7 @@ function LiveNetwork() {
       </div>
       {error && !stats && <div className="rounded-2xl bg-loss/[0.08] p-4 text-sm text-loss ring-1 ring-loss/20">Couldn&apos;t read devnet: {error}</div>}
       <PulseStats stats={stats} />
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>Markets</CardTitle>
@@ -198,7 +198,7 @@ function Dashboard() {
 
       {!promptHidden && config && <AllocationPrompt onSkip={() => setPromptHidden(true)} />}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="In your vaults" value={usd(vaultTotal)} icon={VaultIcon} hint={`${vaults.length} vault${vaults.length === 1 ? "" : "s"}`} loading={loading} />
         <Stat label="Saved from trading" value={config ? usd(config.totalAllocated) : "–"} icon={PiggyBank} tone="lime" hint="All-time, via one-tap saves" loading={loading} />
         <Stat
@@ -218,7 +218,7 @@ function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_1fr]">
         <Card>
           <CardHeader>
             <div>

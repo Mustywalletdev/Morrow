@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 
-/** Fades and lifts its children in as they scroll into view (pure CSS, no JavaScript). */
+/** Layout wrapper kept for the landing sections. Content is always visible: no scroll-in animation, nothing hidden until scripts load. */
 export function Reveal({ children, className }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
-  return <div className={cn("reveal", className)}>{children}</div>;
+  return <div className={className}>{children}</div>;
 }

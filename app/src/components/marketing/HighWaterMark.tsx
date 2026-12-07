@@ -8,8 +8,8 @@ const HwmChart = dynamic(() => import("./HwmChart"), { ssr: false, loading: () =
 
 export function HighWaterMark() {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.25fr] lg:items-center">
+    <section className="mx-auto max-w-6xl px-6 py-16 md:py-32">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.25fr] lg:items-center">
         <Reveal>
           <Eyebrow>High-water mark</Eyebrow>
           <Headline className="mt-5" lead="Only new profit" rest="ever counts." />

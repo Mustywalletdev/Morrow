@@ -55,8 +55,8 @@ const QA: { q: string; a: React.ReactNode }[] = [
 
 export function Faq() {
   return (
-    <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24 md:py-32">
-      <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="faq" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-16 md:py-32">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <Reveal>
           <Eyebrow>FAQ</Eyebrow>
           <Headline className="mt-5" lead="Questions," rest="answered." />

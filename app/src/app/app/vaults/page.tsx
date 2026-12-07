@@ -40,7 +40,7 @@ export default function VaultsPage() {
       {!wallet ? (
         <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet at the top right to see and create your own vaults.</p>
       ) : loading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-64 rounded-[26px]" />
           ))}
@@ -66,7 +66,7 @@ export default function VaultsPage() {
           action={<CreateVaultDialog onCreate={createVault} tx={tx} busy={busy} />}
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {vaults.map((v) => (
             <VaultCard key={v.vaultId} vault={v} nowTs={nowTs} splitBps={config.splits.find((s) => s.vaultId === v.vaultId)?.bps} />
           ))}
@@ -121,13 +121,13 @@ function ExploreVaults() {
         )}
       </div>
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-64 rounded-[26px]" />
           ))}
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {list.slice(0, all ? undefined : 6).map((v) => (
             <VaultCard key={v.address.toBase58()} vault={v} nowTs={nowTs} />
           ))}

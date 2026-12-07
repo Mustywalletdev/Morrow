@@ -37,7 +37,7 @@ export function Footer() {
     <footer className="relative mt-24 overflow-hidden px-3 pb-3 md:mt-32 md:px-6 md:pb-6">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] bg-[#ececea] px-4 pb-[18vw] pt-4 md:px-10 md:pt-10 xl:pb-60">
         <div className="relative z-10 mx-auto max-w-6xl rounded-[28px] bg-white p-7 shadow-[0_30px_60px_-40px_rgb(0_0_0/0.4)] ring-1 ring-black/5 md:p-10">
-          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
               <Wordmark />
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink/55">{SITE.tagline} One tap from every winning trade into vaults with rules you choose.</p>

@@ -48,16 +48,18 @@ export default function TradePage() {
         </div>
       ) : (
         stale && (
-          <div className="flex items-start gap-3 rounded-2xl bg-[#ffb37a]/[0.08] p-4 text-sm ring-1 ring-[#ffb37a]/25">
-            <TriangleExclamationPoint className="mt-0.5 size-4 shrink-0 text-[#ffb37a]" />
-            <div>
-              <div className="font-medium text-[#ffcfa8]">Velocity&apos;s devnet price for {market} is paused</div>
-              <p className="mt-1 text-white/55">
-                Last on-chain update {oracle?.ageSec != null ? `${humanAge(oracle.ageSec)} ago` : "unknown"}, and Velocity won&apos;t fill against a stale price.
-                Orders switch on once the site&apos;s live Pyth price relay is enabled. The chart, vaults, deposits and splits all work now.
-              </p>
-            </div>
-          </div>
+          <details className="group rounded-2xl bg-[#ffb37a]/[0.07] text-sm ring-1 ring-[#ffb37a]/20">
+            <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+              <TriangleExclamationPoint className="size-4 shrink-0 text-[#ffb37a]" />
+              <span className="flex-1 text-[#ffcfa8]">Orders are paused: Velocity&apos;s test price feed is offline.</span>
+              <span className="shrink-0 text-xs text-white/45 underline-offset-2 group-open:hidden hover:underline">Why?</span>
+            </summary>
+            <p className="-mt-1 px-4 pb-4 pl-11 text-white/55">
+              Velocity, the trading venue, stopped updating its devnet price {oracle?.ageSec != null ? `${humanAge(oracle.ageSec)} ago` : "a while ago"}, and it
+              won&apos;t fill orders at an old price. MORROW can post a fresh Pyth price with each order instead; that switches on as soon as the site has a Pyth
+              API key. Prices, the chart, vaults, deposits and splits all work now.
+            </p>
+          </details>
         )
       )}
 
@@ -112,7 +114,7 @@ function Trade({ market, stale }: { market: string; stale: boolean }) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-64" />
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-28 rounded-3xl" />
           ))}
@@ -149,7 +151,7 @@ function Trade({ market, stale }: { market: string; stale: boolean }) {
     <div className="space-y-6">
       {!promptHidden && config && <AllocationPrompt onSkip={() => setPromptHidden(true)} />}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Collateral" value={usd(snapshot.collateral)} hint={`${usd(snapshot.freeCollateral)} free to withdraw`} icon={Gauge} />
         <Stat
           label="Realized PnL"
@@ -162,7 +164,7 @@ function Trade({ market, stale }: { market: string; stale: boolean }) {
         <Stat label="Ready to save" value={preview ? usd(preview.plan.eligible) : "–"} tone="lime" hint={preview?.blocked ?? "Above your high-water mark"} icon={ArrowDownToLine} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <Card>
             {CLUSTER === "localnet" && localnetInfo?.makerQuote && market === "SOL-PERP" && (

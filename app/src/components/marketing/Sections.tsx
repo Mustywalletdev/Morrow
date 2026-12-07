@@ -78,15 +78,15 @@ const STATS = [
 
 export function Stats() {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-      <div className="grid gap-px overflow-hidden rounded-[28px] bg-black/[0.07] ring-1 ring-black/[0.07] sm:grid-cols-2 lg:grid-cols-4">
+    <section className="mx-auto max-w-6xl px-6 py-16 md:py-32">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[28px] bg-black/[0.07] ring-1 ring-black/[0.07] lg:grid-cols-4">
         {STATS.map((s, i) => (
-          <Reveal key={s.unit} delay={i * 0.06} className="bg-paper p-7">
+          <Reveal key={s.unit} delay={i * 0.06} className="bg-paper p-5 md:p-7">
             <div className="flex items-baseline gap-2">
-              <span className="font-display text-6xl font-medium tracking-[-0.05em]">{s.v}</span>
+              <span className="font-display text-5xl font-medium tracking-[-0.05em] md:text-6xl">{s.v}</span>
               <span className="text-sm text-ink/50">{s.unit}</span>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-ink/55">{s.d}</p>
+            <p className="mt-3 text-[13px] leading-relaxed text-ink/55 md:mt-4 md:text-sm">{s.d}</p>
           </Reveal>
         ))}
       </div>
@@ -103,8 +103,8 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-24 md:pb-32">
-      <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-end">
+    <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-16 md:pb-32">
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-[1fr_1.2fr] md:items-end">
         <Reveal>
           <Eyebrow>How it works</Eyebrow>
           <Headline className="mt-5" lead="Save from the wins," rest="not the paycheck." />
@@ -115,7 +115,7 @@ export function HowItWorks() {
           </p>
         </Reveal>
       </div>
-      <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <Reveal key={s.t} delay={i * 0.07}>
             <div className="group h-full rounded-[26px] bg-white p-6 shadow-[0_1px_0_rgb(0_0_0/0.03),0_20px_40px_-28px_rgb(0_0_0/0.3)] ring-1 ring-black/5 transition-transform duration-300 hover:-translate-y-1">
@@ -143,7 +143,7 @@ export function OneTap() {
     { k: "allocate", d: "Split it across your vaults by your rules" },
   ];
   return (
-    <section className="relative overflow-hidden bg-white py-24 md:py-32">
+    <section className="relative overflow-hidden bg-white py-16 md:py-32">
       <div className="pointer-events-none absolute inset-0 bg-dots opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
       <div className="relative mx-auto max-w-6xl px-6">
         <Reveal className="max-w-3xl">
@@ -153,7 +153,7 @@ export function OneTap() {
             Saving after a win usually means four manual steps and good intentions. MORROW turns them into a single Solana transaction you approve once.
           </p>
         </Reveal>
-        <div className="mt-16 grid items-center gap-6 md:grid-cols-[1fr_auto_1.15fr]">
+        <div className="mt-16 grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1.15fr]">
           <Reveal>
             <div className="rounded-[26px] bg-white p-6 opacity-80 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.25)] ring-1 ring-black/5">
               <div className="flex items-center gap-3">
@@ -220,12 +220,12 @@ export function OneTap() {
 
 export function VaultTypes() {
   return (
-    <section id="vaults" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24 md:py-32">
+    <section id="vaults" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-16 md:py-32">
       <Reveal className="text-center">
         <Eyebrow className="justify-center">Purpose vaults</Eyebrow>
         <Headline className="mx-auto mt-5 max-w-3xl" lead="Every vault has a reason" rest="and a rule." />
       </Reveal>
-      <div className="mt-16 grid gap-4 md:grid-cols-6">
+      <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-6">
         <Reveal className="md:col-span-3">
           <VaultCard
             icon={PiggyBank}
@@ -356,7 +356,7 @@ export function Security() {
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] bg-ink px-6 py-24 text-white md:px-12 md:py-32">
         <div className="pointer-events-none absolute inset-0 bg-dots-dark [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         <div className="relative mx-auto max-w-6xl">
-          <Reveal className="grid gap-8 md:grid-cols-2 md:items-end">
+          <Reveal className="grid grid-cols-1 gap-8 md:grid-cols-2 md:items-end">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/45">
                 <span className="h-px w-6 bg-current" /> Security model
@@ -369,7 +369,7 @@ export function Security() {
               MORROW never holds your keys and never decides for you. It checks, it splits, and it enforces the rules you set.
             </p>
           </Reveal>
-          <div className="mt-16 grid gap-px overflow-hidden rounded-[26px] bg-white/[0.07] ring-1 ring-white/[0.07] md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-[26px] bg-white/[0.07] ring-1 ring-white/[0.07] md:grid-cols-2 lg:grid-cols-3">
             {SECURITY.map((s, i) => (
               <Reveal key={s.t} delay={i * 0.05} className="bg-ink p-7">
                 <span className="grid size-11 place-items-center rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
@@ -406,8 +406,8 @@ export function ForFamilies() {
     { icon: HandCoins, who: "Grandma", role: "Contributor", d: "Opens the vault link Daniel shared and adds $50 for Maya's birthday." },
   ];
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-      <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+    <section className="mx-auto max-w-6xl px-6 py-16 md:py-32">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <Reveal>
           <Eyebrow>For families</Eyebrow>
           <Headline className="mt-5" lead="Built for the people" rest="you're trading for." />

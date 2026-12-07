@@ -17,7 +17,7 @@ const CHIPS = [
 
 export function Worldwide() {
   return (
-    <section className="relative overflow-hidden py-24 md:py-32">
+    <section className="relative overflow-hidden py-16 md:py-32">
       <Reveal className="relative z-10 mx-auto max-w-3xl px-6 text-center">
         <Eyebrow className="justify-center">Borderless</Eyebrow>
         <Headline className="mt-5" lead="Family is everywhere." rest="So is Solana." />

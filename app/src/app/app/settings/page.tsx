@@ -92,7 +92,7 @@ export default function SplitsPage() {
     <div>
       <PageHeader title="Profit splits" description="The share of each new realized profit, above your high-water mark, that goes to each vault. The rest stays in your trading account." />
 
-      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.3fr_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>Vaults</CardTitle>

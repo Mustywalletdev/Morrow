@@ -18,10 +18,10 @@ export function ago(ts: number) {
 
 const KIND = {
   joined: { icon: UserPlus, verb: "activated MORROW" },
-  created: { icon: Sparkles, verb: "created" },
-  saved: { icon: PiggyBank, verb: "saved profit to" },
-  deposited: { icon: ArrowDownToLine, verb: "deposited to" },
-  withdrawn: { icon: ArrowUpFromLine, verb: "withdrew from" },
+  created: { icon: Sparkles, verb: "created a vault" },
+  saved: { icon: PiggyBank, verb: "saved trading profit" },
+  deposited: { icon: ArrowDownToLine, verb: "deposited" },
+  withdrawn: { icon: ArrowUpFromLine, verb: "withdrew" },
 } as const;
 
 export function PulseStats({ stats, tone = "dark" }: { stats: ProtocolStats | null; tone?: "dark" | "light" }) {
@@ -76,7 +76,7 @@ export function ActivityFeed({
       {activity.slice(0, limit).map((a, i) => {
         const k = KIND[a.kind];
         return (
-          <li key={a.signature + i} className="flex items-center gap-3 py-2.5">
+          <li key={a.signature + i} className="flex items-center gap-3 py-3">
             <span
               className={cn(
                 "grid size-8 shrink-0 place-items-center rounded-full",
@@ -85,30 +85,36 @@ export function ActivityFeed({
             >
               <k.icon className="size-3.5" />
             </span>
-            <div className="min-w-0 flex-1 truncate text-sm">
-              <span className="font-mono text-xs">{shortKey(a.actor)}</span> <span className={light ? "text-ink/55" : "text-white/50"}>{k.verb}</span>
-              {a.vault && (
-                <>
-                  {" "}
-                  <Link href={`/app/vault?address=${a.vault.toBase58()}`} className="underline decoration-dotted underline-offset-2 hover:decoration-solid">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm">
+                <span className="font-mono text-xs">{shortKey(a.actor)}</span> <span className={light ? "text-ink/55" : "text-white/50"}>{k.verb}</span>
+              </div>
+              <div className={cn("mt-0.5 flex items-center gap-1.5 text-xs", light ? "text-ink/45" : "text-white/40")}>
+                {a.vault && (
+                  <Link
+                    href={`/app/vault?address=${a.vault.toBase58()}`}
+                    className={cn("truncate font-medium underline-offset-2 hover:underline", light ? "text-ink/80" : "text-white/80")}
+                  >
                     {a.vaultName ?? "a vault"}
                   </Link>
-                </>
-              )}
+                )}
+                {a.vault && <span aria-hidden="true">·</span>}
+                <a href={explorerTx(a.signature)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-0.5 hover:underline">
+                  {ago(a.ts)} <ArrowUpRight className="size-3" />
+                </a>
+              </div>
             </div>
             {a.amount != null && (
-              <span className={cn("font-mono text-sm font-feature-tnum", a.kind === "withdrawn" ? (light ? "text-ink/60" : "text-white/60") : light ? "text-ink" : "text-gain")}>
+              <span
+                className={cn(
+                  "shrink-0 font-mono text-sm font-feature-tnum",
+                  a.kind === "withdrawn" ? (light ? "text-ink/60" : "text-white/60") : light ? "text-ink" : "text-gain",
+                )}
+              >
+                {a.kind === "withdrawn" ? "−" : "+"}
                 {usd(a.amount)}
               </span>
             )}
-            <a
-              href={explorerTx(a.signature)}
-              target="_blank"
-              rel="noreferrer"
-              className={cn("flex shrink-0 items-center gap-0.5 text-[11px]", light ? "text-ink/40 hover:text-ink" : "text-white/35 hover:text-white")}
-            >
-              {ago(a.ts)} <ArrowUpRight className="size-3" />
-            </a>
           </li>
         );
       })}

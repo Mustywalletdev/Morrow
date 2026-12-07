@@ -66,7 +66,7 @@ export function MarketChart({ symbol, className, height = 340 }: { symbol: strin
           <button
             key={x.tf}
             onClick={() => setTf(x.tf)}
-            className={cn("rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors", tf === x.tf ? "bg-white/10 text-white" : "text-white/40 hover:text-white/80")}
+            className={cn("h-8 min-w-9 rounded-full px-2.5 font-mono text-[11px] transition-colors", tf === x.tf ? "bg-white/10 text-white" : "text-white/40 hover:text-white/80")}
           >
             {x.label}
           </button>

@@ -107,7 +107,7 @@ function ProductMock() {
           <span className="size-2.5 rounded-full bg-black/10" />
           <div className="mx-auto rounded-full bg-black/[0.04] px-4 py-1 font-mono text-[11px] text-ink/45">morrow · trade</div>
         </div>
-        <div className="grid gap-0 md:grid-cols-5">
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-5">
           <div className="border-black/5 p-5 md:col-span-3 md:border-r md:p-7">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

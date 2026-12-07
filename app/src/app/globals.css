@@ -41,6 +41,11 @@
 }
 
 @layer base {
+  html,
+  body {
+    /* Safety net: nothing may widen the page sideways (phones would zoom the whole site out). */
+    overflow-x: clip;
+  }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -103,18 +108,8 @@
 .rise {
   animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-/* Scroll reveal where the browser supports scroll-driven animations; elsewhere content is simply visible. */
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 40%;
-    --rise: 24px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .rise,
-  .reveal {
+  .rise {
     animation: none !important;
   }
 }

@@ -20,7 +20,7 @@ export default function LiveNowData() {
   return (
     <div className="space-y-4">
       {error && !stats ? <p className="text-sm text-ink/50">Couldn&apos;t reach devnet right now ({error}).</p> : <PulseStats stats={stats} tone="light" />}
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.5fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.5fr]">
         <div className="rounded-[28px] bg-ink p-6 text-white">
           <div className="flex items-center justify-between text-xs text-white/50">
             <span className="font-mono uppercase tracking-[0.18em]">Markets</span>
