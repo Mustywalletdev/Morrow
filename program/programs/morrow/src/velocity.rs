@@ -11,9 +11,10 @@ use anchor_lang::prelude::*;
 use crate::errors::MorrowError;
 
 pub mod velocity_program {
-    use anchor_lang::declare_id;
-    // Same program ID on devnet and mainnet-beta.
-    declare_id!("vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P");
+    use anchor_lang::prelude::*;
+    // Same program ID on devnet and mainnet-beta. A plain constant, not `declare_id!`: the IDL
+    // builder takes its `address` from the last `declare_id!` it sees.
+    pub const ID: Pubkey = pubkey!("vELoC1audYbSYVRXn1vPaV8Axoa9oU6BYmNGZZBDZ1P");
 }
 
 pub const USER_ACCOUNT_LEN: usize = 4496;

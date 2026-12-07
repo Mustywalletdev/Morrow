@@ -9,7 +9,11 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "localnet": "tsx scripts/localnet/server.ts",
-    "smoke": "tsx scripts/velocity-smoke.ts"
+    "smoke": "tsx scripts/velocity-smoke.ts",
+    "set-price": "tsx scripts/localnet/cli.ts set-price",
+    "fund": "tsx scripts/localnet/cli.ts fund",
+    "warp": "tsx scripts/localnet/cli.ts warp",
+    "localnet:info": "tsx scripts/localnet/cli.ts info"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
@@ -32,6 +36,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/ws": "^8.18.2",
+    "bs58": "^6.0.0",
+    "litesvm": "^1.4.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

@@ -16,3 +16,4 @@ test-ledger/
 dist/
 *.tsbuildinfo
 .DS_Store
+app/.localnet/

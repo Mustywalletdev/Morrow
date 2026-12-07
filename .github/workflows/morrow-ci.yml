@@ -26,7 +26,7 @@ on:
 env:
   SOLANA_VERSION: "v2.3.13" # matches [toolchain] solana_version in program/Anchor.toml
   ANCHOR_VERSION: "0.31.1" # matches [toolchain] anchor_version in program/Anchor.toml
-  NODE_VERSION: "20"
+  NODE_VERSION: "22" # litesvm 0.8 aborts with std::bad_alloc on Node 20
 
 jobs:
   build-test:
@@ -99,7 +99,7 @@ jobs:
 
       - name: Test (LiteSVM, in-process)
         working-directory: program
-        run: anchor test --skip-build --skip-deploy --skip-local-validator
+        run: npm test
 
       - name: Upload build artifacts
         if: always()
