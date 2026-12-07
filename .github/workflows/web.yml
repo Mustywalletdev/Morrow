@@ -1,0 +1,95 @@
+# Frontend: typecheck, unit tests and the static devnet build on every push;
+# deploy to Cloudflare Workers (static assets) on pushes to main or on demand.
+#
+# Deploy needs two repository secrets:
+#   CLOUDFLARE_API_TOKEN   API token with the "Edit Cloudflare Workers" permission
+#   CLOUDFLARE_ACCOUNT_ID  the account to deploy to
+# Optional: DEVNET_RPC_URL (repository variable, not secret: it is baked into the public bundle).
+name: web
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["app/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["app/**"]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy the site to Cloudflare"
+        type: boolean
+        default: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+      - name: Static build (devnet)
+        env:
+          NEXT_PUBLIC_CLUSTER: devnet
+          NEXT_PUBLIC_RPC_URL: ${{ vars.DEVNET_RPC_URL }}
+        run: npx next build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: app/out
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: app/out
+      - name: Check secrets
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to deploy."
+            exit 1
+          fi
+      - name: wrangler deploy
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npx wrangler deploy | tee deploy.log
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
