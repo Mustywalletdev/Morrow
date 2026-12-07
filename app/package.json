@@ -13,7 +13,8 @@
     "set-price": "tsx scripts/localnet/cli.ts set-price",
     "fund": "tsx scripts/localnet/cli.ts fund",
     "warp": "tsx scripts/localnet/cli.ts warp",
-    "localnet:info": "tsx scripts/localnet/cli.ts info"
+    "localnet:info": "tsx scripts/localnet/cli.ts info",
+    "demo:e2e": "tsx scripts/demo-e2e.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",

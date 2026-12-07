@@ -85,7 +85,7 @@ async function main() {
     rpcUrl: `http://127.0.0.1:${PORT}`,
     marketIndex: 0,
     halfSpreadBps: 5,
-    size: 200n * LAMPORTS, // 200 SOL per side
+    size: 1000n * LAMPORTS, // 1,000 SOL per side
     deposit: 2_000_000n * 1_000_000n,
     oraclePrice: () => chain.oraclePrices.get(solOracle.toBase58())!,
     fund: (o, q) => fund(o, q),
