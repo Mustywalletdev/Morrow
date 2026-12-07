@@ -9,7 +9,8 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, type Connection } from "@solana/web3.js";
 import { CLUSTER, MORROW_PROGRAM_ID, RPC_URL, VELOCITY_ENV } from "@/lib/config";
 import { MorrowClient } from "@/lib/morrow/client";
-import { VelocityVenue } from "@/lib/perps/velocity";
+import { api } from "@/lib/api";
+import type { VelocityVenue } from "@/lib/perps/velocity";
 import type { PerpsVenue, WalletLike } from "@/lib/perps/types";
 import { localnet, type LocalnetInfo } from "@/lib/localnet";
 import { devWallet, type DevWalletName } from "@/lib/devWallets";
@@ -26,6 +27,8 @@ interface Ctx {
   /** Chain unix time (localnet clock can be warped), seconds. */
   nowTs: number;
   localnetInfo: LocalnetInfo | null;
+  /** Devnet: whether this deployment can fetch Pyth-signed prices to post with trades (null while checking). */
+  pythLive: boolean | null;
   refreshKey: number;
   refresh: () => void;
 }
@@ -41,6 +44,14 @@ export function MorrowProvider({ children }: { children: ReactNode }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [localnetInfo, setLocalnetInfo] = useState<LocalnetInfo | null>(null);
   const [nowTs, setNowTs] = useState(() => Math.floor(Date.now() / 1000));
+  const [pythLive, setPythLive] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (CLUSTER !== "devnet") return;
+    api
+      .health()
+      .then((h) => setPythLive(h.pyth))
+      .catch(() => setPythLive(false));
+  }, []);
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
 
   useEffect(() => {
@@ -95,13 +106,25 @@ export function MorrowProvider({ children }: { children: ReactNode }) {
     setVenueError(null);
     if (!wallet || (CLUSTER === "localnet" && !makerKey)) return;
     let cancelled = false;
-    const v = new VelocityVenue({ env: VELOCITY_ENV, makerAuthorities: makerKey ? [new PublicKey(makerKey)] : [], pollMs: CLUSTER === "localnet" ? 2000 : 5000 });
-    v.init(wallet, connection)
-      .then(() => !cancelled && setVenue(v))
+    let v: VelocityVenue | null = null;
+    // The Velocity SDK is large: load it only once a wallet is connected, so pages render first.
+    import("@/lib/perps/velocity")
+      .then(({ VelocityVenue }) => {
+        if (cancelled) return;
+        const venue = new VelocityVenue({
+          env: VELOCITY_ENV,
+          makerAuthorities: makerKey ? [new PublicKey(makerKey)] : [],
+          pollMs: CLUSTER === "localnet" ? 2000 : 5000,
+          // Devnet: post Pyth-signed prices with each trade (via this site's API) so orders fill.
+          oracleUpdate: CLUSTER === "devnet" ? (ids) => api.pythUpdate(ids).catch(() => null) : undefined,
+        });
+        v = venue;
+        return venue.init(wallet, connection).then(() => !cancelled && setVenue(venue));
+      })
       .catch((e) => !cancelled && setVenueError((e as Error).message));
     return () => {
       cancelled = true;
-      v.unsubscribe().catch(() => {});
+      v?.unsubscribe().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletKey, makerKey, connection]);
@@ -112,7 +135,7 @@ export function MorrowProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(t);
   }, [refresh]);
 
-  const value: Ctx = { connection, wallet, devWalletName, setDevWalletName, morrow, venue, venueError, nowTs, localnetInfo, refreshKey, refresh };
+  const value: Ctx = { connection, wallet, devWalletName, setDevWalletName, morrow, venue, venueError, nowTs, localnetInfo, pythLive, refreshKey, refresh };
   return <MorrowCtx.Provider value={value}>{children}</MorrowCtx.Provider>;
 }
 

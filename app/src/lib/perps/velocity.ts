@@ -39,6 +39,12 @@ export interface VelocityVenueOptions {
   makerAuthorities?: PublicKey[];
   /** Polling interval for the account loader, ms. */
   pollMs?: number;
+  /**
+   * Source of Pyth-signed (Pyth Pro / Lazer) updates for the given feed ids, e.g. the site's /api/pyth/update.
+   * When set, trades post fresh prices in the same transaction (Velocity's permissionless
+   * postPythLazerOracleUpdate), so they fill even when nobody else is pushing the devnet oracles.
+   */
+  oracleUpdate?: (feedIds: number[]) => Promise<{ feedIds: number[]; hex: string } | null>;
 }
 
 export class VelocityVenue implements PerpsVenue {
@@ -50,12 +56,28 @@ export class VelocityVenue implements PerpsVenue {
   private cfg: sdk.VelocityConfig;
   private makers: PublicKey[];
   private pollMs: number;
+  private oracleUpdate?: VelocityVenueOptions["oracleUpdate"];
 
   constructor(opts: VelocityVenueOptions = {}) {
     this.env = opts.env ?? "devnet";
     this.cfg = sdk.configs[this.env];
     this.makers = opts.makerAuthorities ?? [];
     this.pollMs = opts.pollMs ?? 2000;
+    this.oracleUpdate = opts.oracleUpdate;
+  }
+
+  /** Lazer feed ids of every perp market plus the quote (collateral) oracle, so margin checks see fresh prices too. */
+  private feedIds(): number[] {
+    const ids = [...this.cfg.PERP_MARKETS, this.cfg.SPOT_MARKETS[QUOTE_SPOT_INDEX]].map((m) => m.pythLazerId).filter((x): x is number => x != null);
+    return [...new Set(ids)];
+  }
+
+  async freshOracleIxs(precedingIxCount: number): Promise<TransactionInstruction[]> {
+    if (!this.oracleUpdate) return [];
+    const u = await this.oracleUpdate(this.feedIds());
+    if (!u) return [];
+    // [ed25519 verify, post update]; the verify instruction points at the update, which follows it.
+    return this.client.getPostPythLazerOracleUpdateIxs(u.feedIds, u.hex, [], precedingIxCount + 1);
   }
 
   async init(wallet: WalletLike, connection: Connection): Promise<void> {

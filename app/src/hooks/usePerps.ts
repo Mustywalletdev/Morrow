@@ -50,12 +50,14 @@ export function usePerps() {
   }, [venue, wallet?.publicKey.toBase58(), refreshKey]);
   const tx = useSendTx();
 
+  /** Trades go out as [compute budget, fresh oracle prices (if available), trade instructions]. */
   const run = useCallback(
-    (label: string, ixs: () => Promise<Parameters<typeof buildTx>[2]>) =>
+    (label: string, ixs: () => Promise<Parameters<typeof buildTx>[2]>, freshPrices = false) =>
       tx.send(label, async () => {
         if (!venue || !wallet) throw new Error("Venue not ready");
         await venue.refresh();
-        return buildTx(connection, wallet.publicKey, await ixs(), 1_000_000);
+        const oracle = freshPrices && venue.freshOracleIxs ? await venue.freshOracleIxs(1) : [];
+        return buildTx(connection, wallet.publicKey, [...oracle, ...(await ixs())], 1_000_000);
       }),
     [tx, venue, wallet, connection],
   );
@@ -67,8 +69,8 @@ export function usePerps() {
     loading: loading && data === undefined,
     error,
     deposit: (amount: bigint) => run("Deposit collateral", () => venue!.depositCollateral(amount)),
-    open: (market: string, side: "long" | "short", size: bigint) => run(`Open ${side} ${market}`, () => venue!.openPosition({ market, side, size })),
-    close: (market: string, size?: bigint) => run(size ? `Partially close ${market}` : `Close ${market}`, () => venue!.closePosition({ market, size })),
+    open: (market: string, side: "long" | "short", size: bigint) => run(`Open ${side} ${market}`, () => venue!.openPosition({ market, side, size }), true),
+    close: (market: string, size?: bigint) => run(size ? `Partially close ${market}` : `Close ${market}`, () => venue!.closePosition({ market, size }), true),
     tx: tx.status,
     busy: tx.busy,
   };

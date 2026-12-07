@@ -61,6 +61,11 @@ export interface PerpsVenue {
   markPrice(market: string): number | null;
   /** Test-token faucet for the quote asset, where the venue has one (Velocity devnet). */
   faucetIxs?(amount: bigint): Promise<TransactionInstruction[]>;
+  /**
+   * Instructions that post fresh signed oracle prices on-chain, to put at the front of a trade transaction
+   * (after `precedingIxCount` instructions such as a compute-budget instruction). Empty when unavailable.
+   */
+  freshOracleIxs?(precedingIxCount: number): Promise<TransactionInstruction[]>;
   /** When the market's oracle was last published (ms since epoch), if the venue can tell. */
   oraclePublishedAt?(market: string): Promise<number | null>;
 }

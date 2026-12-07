@@ -66,14 +66,28 @@ export async function buildAllocationTx(args: {
   if (preview.blocked) throw new Error(preview.blocked);
   const mint = venue.quoteMint();
   const ata = getAssociatedTokenAddressSync(mint, owner, true);
-  const tx = new Transaction();
-  tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 }));
-  if (args.priorityMicroLamports) tx.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: args.priorityMicroLamports }));
-  tx.add(...(await venue.buildWithdrawIx(preview.withdrawAmount, ata)));
-  tx.add(await morrow.allocate(owner, mint, venue.pnlAccount(), preview.withdrawAmount, preview.vaultIds));
+  const budget = [ComputeBudgetProgram.setComputeUnitLimit({ units: 1_000_000 })];
+  if (args.priorityMicroLamports) budget.push(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: args.priorityMicroLamports }));
+  const body = [...(await venue.buildWithdrawIx(preview.withdrawAmount, ata)), await morrow.allocate(owner, mint, venue.pnlAccount(), preview.withdrawAmount, preview.vaultIds)];
+  // Fresh signed prices first when the venue offers them (withdraw runs a margin check), unless they
+  // would push the transaction past Solana's size limit.
+  const oracle = venue.freshOracleIxs ? await venue.freshOracleIxs(budget.length) : [];
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
-  tx.recentBlockhash = blockhash;
-  tx.lastValidBlockHeight = lastValidBlockHeight;
-  tx.feePayer = owner;
-  return tx;
+  const make = (withOracle: boolean) => {
+    const tx = new Transaction();
+    tx.add(...budget, ...(withOracle ? oracle : []), ...body);
+    tx.recentBlockhash = blockhash;
+    tx.lastValidBlockHeight = lastValidBlockHeight;
+    tx.feePayer = owner;
+    return tx;
+  };
+  if (oracle.length) {
+    const tx = make(true);
+    try {
+      if (tx.serialize({ requireAllSignatures: false, verifySignatures: false }).length <= 1232) return tx;
+    } catch {
+      // "Transaction too large": fall through
+    }
+  }
+  return make(false);
 }
