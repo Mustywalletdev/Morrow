@@ -26,7 +26,8 @@ on:
 env:
   SOLANA_VERSION: "v2.3.13" # matches [toolchain] solana_version in program/Anchor.toml
   ANCHOR_VERSION: "0.31.1" # matches [toolchain] anchor_version in program/Anchor.toml
-  NODE_VERSION: "22" # litesvm 0.8 aborts with std::bad_alloc on Node 20
+  NODE_VERSION: "22"
+  SBF_TOOLS_CANDIDATES: "v1.54 v1.53 v1.52 v1.51 v1.50 v1.49" # litesvm 0.8 aborts with std::bad_alloc on Node 20
 
 jobs:
   build-test:
@@ -82,13 +83,21 @@ jobs:
         # Devnet's loader rejects SBPF v0 executables ("sbpf_version ... not enabled"); Velocity's
         # own devnet binary is SBPF v3. `anchor build` makes the IDL and types (it would also pass
         # `--arch` to its IDL `cargo test`, which rejects it), then cargo-build-sbf rebuilds for v3.
+        # Solana 2.3.13's platform-tools write e_machine 263 (EM_SBPF), which devnet and LiteSVM
+        # reject; newer platform-tools write e_machine 247 with the version in e_flags, like
+        # Velocity's devnet binary (247/3). Try newer tool versions, newest first, and keep the
+        # first build with that header. The LiteSVM tests below then run against this binary.
         run: |
           anchor build
-          cargo build-sbf --manifest-path programs/morrow/Cargo.toml --sbf-out-dir target/deploy --arch v3
-
-      - name: Check SBPF version (expect e_machine 247, e_flags 3)
-        working-directory: program
-        run: python3 -c "import struct;d=open('target/deploy/morrow.so','rb').read(64);m,f=struct.unpack('<H',d[18:20])[0],struct.unpack('<I',d[48:52])[0];print('e_machine',m,'e_flags',f);assert (m,f)==(247,3)"
+          hdr() { python3 -c "import struct,sys;d=open('target/deploy/morrow.so','rb').read(64);print(struct.unpack('<H',d[18:20])[0],struct.unpack('<I',d[48:52])[0])"; }
+          for v in ${SBF_TOOLS_CANDIDATES}; do
+            echo "::group::platform-tools $v"
+            if cargo build-sbf --manifest-path programs/morrow/Cargo.toml --sbf-out-dir target/deploy --arch v3 --tools-version "$v" && [ "$(hdr)" = "247 3" ]; then
+              echo "::endgroup::"; echo "Built SBPF v3 with platform-tools $v: header $(hdr)"; echo "$v" > target/deploy/platform-tools-version.txt; exit 0
+            fi
+            echo "::endgroup::"; echo "platform-tools $v: no usable build (header $(hdr 2>/dev/null || echo none))"
+          done
+          echo "No platform-tools version produced an SBPF v3 binary with e_machine 247"; exit 1
 
       - name: Program size
         working-directory: program
@@ -100,6 +109,7 @@ jobs:
           name: morrow-so
           path: |
             program/target/deploy/morrow.so
+            program/target/deploy/platform-tools-version.txt
             program/target/idl/morrow.json
 
       - name: Rust unit tests (allocation maths)
