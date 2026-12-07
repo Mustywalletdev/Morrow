@@ -45,7 +45,7 @@ export default function SplitsPage() {
     return (
       <div>
         <PageHeader title="Splits" description="Choose what share of each new trading profit goes to each vault." />
-        <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet from the sidebar to set your splits.</p>
+        <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet at the top right to set your splits.</p>
       </div>
     );
   if (!config)

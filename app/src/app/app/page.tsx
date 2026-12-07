@@ -31,7 +31,7 @@ export default function Overview() {
       ) : (
         <PageHeader
           title="MORROW, live"
-          description="Everything below is read live from Solana devnet and the markets. Connect a wallet from the sidebar to start saving."
+          description="Everything below is read live from Solana devnet and the markets. Connect a wallet at the top right to start saving."
           actions={
             <Button variant="primary" asChild>
               <Link href="/app/trade">
