@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/* Deliberately minimal: UI design is out of scope. */
+input,
+select,
+textarea {
+  border: 1px solid #999;
+  padding: 2px 4px;
+}
+button:disabled {
+  opacity: 0.5;
+}
+table td,
+table th {
+  border: 1px solid #ccc;
+  padding: 2px 6px;
+  text-align: left;
+}
