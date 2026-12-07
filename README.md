@@ -2,6 +2,8 @@
 
 **Turn winning trades into savings for the people you love.**
 
+**Live on Solana devnet:** https://morrow.morrow-app.workers.dev (test tokens only)
+
 MORROW sits next to a perpetual-futures account on [Velocity](https://velocity.exchange) (Solana). When you close a
 trade at a profit, MORROW asks whether to put part of that profit aside, then moves it in one transaction into
 **purpose vaults**: a fund for your child, a deposit for a home, personal savings.
@@ -38,13 +40,17 @@ Anyone can deposit into any vault, so a grandparent can add to a child's fund. F
 | Component | State |
 |---|---|
 | Anchor program | Built in CI; 30 tests passing (spec tests 1–13 plus shared-fixture checks) |
-| Devnet deployment | In progress. Program ID `3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv`; signatures will be recorded in `docs/DEMO_RUN.md` |
-| Frontend | Next.js app with all five routes; production build passes |
-| End-to-end demo | Passes on the local Velocity fork, both scripted and through the UI in a browser |
+| Devnet program | Deployed: [`3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv`](https://explorer.solana.com/address/3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv?cluster=devnet), 335,712 bytes, 1.3× upgrade headroom ([deploy transaction](https://explorer.solana.com/tx/5m9GGW1t4okspdv67jLi669o4s3nmnqq6ovqJmmbY9vPBeM34vdjGGc2LrPNrjUj8Thy6exUqw4w7yebdcDp8LhC?cluster=devnet)) |
+| Devnet flows | Onboarding, vault creation, splits, deposits, an allowed withdrawal and a rejected one, run on devnet with `app/scripts/devnet-vaults.ts` (signatures in `docs/DEVNET_RUN.md`) |
+| Website | Landing page and app on Cloudflare Workers, pointed at devnet |
+| End-to-end trading demo | Passes on the local Velocity fork, both scripted and through the UI in a browser |
 
 ### About the trading demo
 
-The trading part of the demo runs on a **local fork**, not on public devnet. Velocity's devnet markets use Pyth Lazer
+On the live site, everything except trading works on public devnet: onboarding, vaults, splits, deposits, withdrawals
+and the dUSDT faucet. The trade page checks Velocity's devnet price feed and disables orders while it is paused.
+
+The full trading demo, with a profitable close and the one-tap save, runs on a **local fork**, not on public devnet. Velocity's devnet markets use Pyth Lazer
 price feeds, and the SOL-PERP feed had not been updated for days when this was built, so devnet trades cannot fill.
 `npm run smoke` shows the feed's current age.
 
@@ -72,7 +78,10 @@ program/                        Anchor program (Rust) and its tests
   tests/                        LiteSVM tests and shared fixtures (fixtures/allocation.json)
 
 app/                            Next.js frontend and scripts
-  src/app/                      routes: /, /trade, /vaults, /vaults/[id], /settings
+  src/app/                      routes: / (landing), /app, /app/trade, /app/vaults, /app/vault?address=, /app/settings
+  src/components/marketing/     landing page sections
+  src/components/app/           app shell (sidebar, wallet) and app views
+  src/components/ui/            design-system primitives (Radix-based)
   src/hooks/                    all UI state and actions (pages hold no logic)
   src/lib/perps/                PerpsVenue interface and the Velocity implementation
   src/lib/morrow/               MORROW client: instructions, accounts, events
@@ -82,10 +91,28 @@ app/                            Next.js frontend and scripts
   scripts/devnet-vaults.ts      vault flows on public devnet (no trading)
   scripts/velocity-smoke.ts     read-only devnet health check
   scripts/deploy-program.ts     devnet deploy without the Solana CLI
+  scripts/build-edge-worker.mjs Cloudflare deploy with the files embedded in the Worker
+  wrangler.jsonc                Cloudflare Workers static-assets config
 
 docs/VELOCITY_SDK_NOTES.md      how MORROW integrates with Velocity (APIs, account layout, findings)
-.github/workflows/morrow-ci.yml build, test and deploy pipeline
+.github/workflows/morrow-ci.yml program: build, test and devnet deploy
+.github/workflows/web.yml       website: typecheck, tests, static build, Cloudflare deploy
 ```
+
+### Frontend stack
+
+| Concern | Choice | Why |
+|---|---|---|
+| Framework | Next.js 16 (App Router, static export), React 19 | No server needed: the app reads and writes Solana directly |
+| Styling | Tailwind CSS 4 with design tokens in `globals.css` | One set of tokens for the light landing page and the dark app |
+| Primitives | Radix UI (dialog, tabs, accordion, dropdown, tooltip) with `class-variance-authority` | Accessible behaviour without a visual opinion |
+| Icons | lucide-react | MIT-licensed, consistent stroke style, tree-shaken per icon |
+| Motion | motion (Framer Motion) | Scroll reveals and the hero, with `prefers-reduced-motion` respected |
+| Charts | Recharts | Vault balance history and the high-water-mark illustration |
+| Globe | cobe | 5 kB WebGL globe on the landing page |
+| Toasts | sonner | Transaction results |
+| Type | Outfit (display), Inter (text), Geist Mono, all self-hosted via Fontsource | No third-party font requests, which keeps the CSP strict |
+| Wallets | Solana wallet adapter (Wallet Standard) | Phantom, Solflare, Backpack and others without a hard-coded list |
 
 ---
 
@@ -99,6 +126,15 @@ published as the `morrow-so` workflow artifact.
 cd app
 npm install
 ```
+
+### Run the website against devnet
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000 and connect a wallet set to devnet. The overview page walks you through getting devnet SOL
+and test dUSDT, activating MORROW, creating a vault and choosing splits.
 
 ### 1. Start the local fork
 
@@ -167,6 +203,23 @@ push. It uploads the program binary and IDL as artifacts.
 
 ## Deployment (devnet only)
 
+### Website (Cloudflare)
+
+The site is a static Next.js export: no server code, and the browser talks to Solana devnet RPC directly. It is
+served by Cloudflare Workers.
+
+- **CI (preferred):** `.github/workflows/web.yml` deploys with Workers static assets (`wrangler.jsonc`) on pushes to
+  `main`, or on demand. It needs the `CLOUDFLARE_API_TOKEN` secret (an "Edit Cloudflare Workers" token) and the
+  `CLOUDFLARE_ACCOUNT_ID` secret. Set the `DEVNET_RPC_URL` repository variable to use a dedicated devnet RPC; it is
+  built into the public bundle, so use a key restricted to the site's domain.
+- **By hand:** `cd app && npm run deploy` (static assets), or `npm run deploy:embedded`. The embedded variant
+  bundles the files into the Worker script itself. It exists because wrangler's asset upload authenticates with a
+  short-lived JWT, which some HTTPS proxies overwrite. Both serve the same headers (`public/_headers`: CSP, HSTS,
+  frame denial), redirects and 404 page.
+- **Preview locally:** `npm run preview` runs the production build under `wrangler dev` on http://localhost:8787.
+
+### Program
+
 Use the CI `deploy-devnet` job, which needs the `DEVNET_WALLET_KEYPAIR` and `MORROW_PROGRAM_KEYPAIR` repository
 secrets, or run the script directly:
 
@@ -193,7 +246,7 @@ Copy `.env.example` to `app/.env.local`. Every value has a default.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_CLUSTER` | `devnet` | `localnet` (local fork) or `devnet` |
+| `NEXT_PUBLIC_CLUSTER` | `devnet` | `devnet` (the live site) or `localnet` (local fork) |
 | `NEXT_PUBLIC_RPC_URL` | per cluster | RPC endpoint |
 | `NEXT_PUBLIC_MORROW_PROGRAM_ID` | from the IDL | MORROW program address |
 | `NEXT_PUBLIC_QUOTE_MINT` | Velocity's quote mint (dUSDT) | Savings mint override |
@@ -216,8 +269,9 @@ Copy `.env.example` to `app/.env.local`. Every value has a default.
 
 ## Limitations
 
-- Trading on public devnet is blocked while Velocity's devnet price feed is stale. Vaults, deposits, withdrawals and
-  onboarding work on devnet (`app/scripts/devnet-vaults.ts`).
+- Trading on public devnet is blocked while Velocity's devnet price feed is stale; the trade page shows how long it
+  has been paused. Vaults, deposits, withdrawals and onboarding work on devnet.
+- The public devnet RPC is rate-limited. Under load, point `DEVNET_RPC_URL` at a dedicated devnet endpoint.
 - Only Velocity sub-account 0 is read.
 - Allocation is always confirmed by the user; nothing moves automatically.
 
