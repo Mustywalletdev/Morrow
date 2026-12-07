@@ -8,6 +8,10 @@ const config: NextConfig = {
   reactStrictMode: true,
   turbopack: {
     resolveAlias: {
+      // The SDK's browser build stubs out AnchorProvider/Program, so `VelocityClient` throws on
+      // construction there. Its Node build (real @coral-xyz/anchor) runs fine in the browser and
+      // is the same code the localnet scripts exercise.
+      "@velocity-exchange/sdk": { browser: "@velocity-exchange/sdk/lib/node/index.js" },
       fs: { browser: empty },
       "fs/promises": { browser: empty },
       net: { browser: empty },

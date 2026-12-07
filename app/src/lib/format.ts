@@ -26,5 +26,5 @@ export const shortKey = (k: { toBase58(): string } | string) => {
   return `${s.slice(0, 4)}…${s.slice(-4)}`;
 };
 
-export const fmtDate = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+export const fmtDate = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 export const fmtDateTime = (unix: number) => new Date(unix * 1000).toLocaleString("en-GB");

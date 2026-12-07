@@ -289,7 +289,7 @@ export function validateVaultInput(p: { name: string; mode: WithdrawalMode; bene
 /** Why `signer` cannot withdraw right now, or null if they can. Mirrors `check_withdraw_allowed`. */
 export function withdrawBlockReason(v: Vault, signer: PublicKey | null, nowTs: number): string | null {
   if (!signer) return "Connect a wallet";
-  const date = new Date(v.unlockTs * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const date = new Date(v.unlockTs * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   if (v.mode === "beneficiary") {
     if (!v.beneficiary || !signer.equals(v.beneficiary)) return "Only the beneficiary can withdraw";
     if (nowTs < v.unlockTs) return `Locked until ${date}`;

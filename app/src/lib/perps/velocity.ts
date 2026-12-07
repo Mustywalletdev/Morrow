@@ -8,6 +8,7 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { Buffer } from "buffer"; // explicit: the browser global polyfill lacks readUint8, which decodeUser uses
 import * as sdk from "@velocity-exchange/sdk";
 import type { Market, PerpsVenue, Position, WalletLike } from "./types";
 
