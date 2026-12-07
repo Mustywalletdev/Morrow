@@ -20,7 +20,7 @@ import {
   createAssociatedTokenAccountIdempotentInstruction,
   createMintToInstruction,
 } from "@solana/spl-token";
-import { FailedTransactionMetadata, LiteSVM, TransactionMetadata } from "litesvm";
+import { Svm } from "./svm";
 import { expect } from "chai";
 
 export const PROGRAM_ID = new PublicKey("3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv");
@@ -50,7 +50,7 @@ export class TestEnv {
     return TestEnv.instance;
   }
 
-  svm: LiteSVM;
+  svm: Svm;
   program: Program;
   coder: BorshCoder;
   payer: Keypair;
@@ -58,7 +58,7 @@ export class TestEnv {
   mint: PublicKey;
 
   constructor() {
-    this.svm = new LiteSVM();
+    this.svm = new Svm();
     this.svm.addProgramFromFile(PROGRAM_ID, path.join(ROOT, "target/deploy/morrow.so"));
     const conn = new Connection("http://127.0.0.1:1"); // never used: instructions are built offline
     this.payer = Keypair.generate();
@@ -73,9 +73,7 @@ export class TestEnv {
   // ---------- chain plumbing ----------
 
   setTime(unix: number) {
-    const c = this.svm.getClock();
-    c.unixTimestamp = BigInt(unix);
-    this.svm.setClock(c);
+    this.svm.setUnixTimestamp(BigInt(unix));
   }
 
   send(ixs: TransactionInstruction[], signers: Keypair[]): TxResult {
@@ -86,10 +84,8 @@ export class TestEnv {
     tx.add(...ixs);
     tx.sign(...signers);
     const res = this.svm.sendTransaction(tx);
-    if (res instanceof FailedTransactionMetadata) {
-      return { ok: false, logs: res.meta().logs(), events: [] };
-    }
-    const logs = (res as TransactionMetadata).logs();
+    if (!res.ok) return { ok: false, logs: res.logs, events: [] };
+    const logs = res.logs;
     const events = [...new EventParser(PROGRAM_ID, this.coder).parseLogs(logs)];
     return { ok: true, logs, events };
   }
