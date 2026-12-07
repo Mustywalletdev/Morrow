@@ -1,0 +1,170 @@
+# Runs everything the sandbox can't: Solana CLI + Anchor install, build, tests,
+# devnet deploy and the devnet smoke test. GitHub-hosted runners have open internet.
+#
+# Repo secrets (Settings -> Secrets and variables -> Actions):
+#   DEVNET_WALLET_KEYPAIR   JSON array of the funded devnet wallet (pays for deploys)
+#   MORROW_PROGRAM_KEYPAIR  JSON array of the program keypair (keeps the program ID stable)
+#   DEVNET_RPC_URL          optional; defaults to https://api.devnet.solana.com
+
+name: morrow-ci
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy the MORROW program to devnet"
+        type: boolean
+        default: false
+      smoke:
+        description: "Run the Velocity devnet smoke script"
+        type: boolean
+        default: false
+
+env:
+  SOLANA_VERSION: "v2.3.13" # matches [toolchain] solana_version in program/Anchor.toml
+  ANCHOR_VERSION: "0.31.1" # matches [toolchain] anchor_version in program/Anchor.toml
+  NODE_VERSION: "20"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: program
+
+      - name: Cache Solana + Anchor binaries
+        id: toolcache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/solana
+            ~/.cargo/bin/anchor
+            ~/.cache/solana
+          key: tools-${{ runner.os }}-sol-${{ env.SOLANA_VERSION }}-anchor-${{ env.ANCHOR_VERSION }}
+
+      - name: Install Solana CLI
+        run: |
+          if [ ! -x "$HOME/.local/share/solana/install/active_release/bin/solana" ]; then
+            sh -c "$(curl -sSfL https://release.anza.xyz/${SOLANA_VERSION}/install)"
+          fi
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Install Anchor CLI
+        run: |
+          if ! command -v anchor >/dev/null || ! anchor --version | grep -q "${ANCHOR_VERSION}"; then
+            cargo install --git https://github.com/coral-xyz/anchor --tag "v${ANCHOR_VERSION}" anchor-cli --locked --force
+          fi
+          anchor --version
+          solana --version
+
+      - name: Local test wallet
+        run: solana-keygen new --no-bip39-passphrase --silent --force -o ~/.config/solana/id.json
+
+      - name: Install program test deps
+        working-directory: program
+        run: npm ci || npm install
+
+      - name: Build
+        working-directory: program
+        run: anchor build
+
+      - name: Program size
+        working-directory: program
+        run: ls -l target/deploy/morrow.so
+
+      - name: Rust unit tests (allocation maths)
+        working-directory: program
+        run: cargo test --lib
+
+      - name: Test (LiteSVM, in-process)
+        working-directory: program
+        run: anchor test --skip-build --skip-deploy --skip-local-validator
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: morrow-build
+          path: |
+            program/target/deploy/morrow.so
+            program/target/idl/
+            program/target/types/
+
+  deploy-devnet:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: morrow-build
+          path: program/target
+
+      - name: Install Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/${SOLANA_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Write keypairs
+        env:
+          WALLET: ${{ secrets.DEVNET_WALLET_KEYPAIR }}
+          PROGRAM: ${{ secrets.MORROW_PROGRAM_KEYPAIR }}
+        run: |
+          mkdir -p ~/.config/solana
+          printf '%s' "$WALLET" > ~/.config/solana/id.json
+          printf '%s' "$PROGRAM" > /tmp/morrow-program.json
+          chmod 600 ~/.config/solana/id.json /tmp/morrow-program.json
+
+      - name: Deploy (budget-aware)
+        env:
+          RPC: ${{ secrets.DEVNET_RPC_URL || 'https://api.devnet.solana.com' }}
+        run: |
+          solana config set --url "$RPC"
+          BEFORE=$(solana balance --lamports | awk '{print $1}')
+          echo "Deployer: $(solana address)  balance: $(solana balance)"
+          SO=program/target/deploy/morrow.so
+          SIZE=$(stat -c%s "$SO")
+          MAXLEN=$(( SIZE * 13 / 10 ))   # 30% headroom instead of Anchor's default 2x, saves devnet SOL
+          echo "Program size ${SIZE} bytes, max-len ${MAXLEN}"
+          solana program deploy "$SO" \
+            --program-id /tmp/morrow-program.json \
+            --max-len "$MAXLEN" \
+            --with-compute-unit-price 1000
+          solana program show "$(solana address -k /tmp/morrow-program.json)"
+          AFTER=$(solana balance --lamports | awk '{print $1}')
+          echo "Remaining balance: $(solana balance)"
+          echo "SOL spent: $(echo "scale=6; ($BEFORE - $AFTER) / 1000000000" | bc)"
+
+  smoke-devnet:
+    if: github.event_name == 'workflow_dispatch' && inputs.smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install app deps
+        working-directory: app
+        run: npm ci || npm install
+      - name: Run smoke script
+        working-directory: app
+        env:
+          WALLET_KEYPAIR: ${{ secrets.DEVNET_WALLET_KEYPAIR }}
+          NEXT_PUBLIC_RPC_URL: ${{ secrets.DEVNET_RPC_URL || 'https://api.devnet.solana.com' }}
+        run: npx tsx scripts/velocity-smoke.ts

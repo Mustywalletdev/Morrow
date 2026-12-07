@@ -1,0 +1,231 @@
+[
+ {
+  "name": "hero: $1,000 win, 10/10/5",
+  "cumulativePnl": "1000000000",
+  "highWaterMark": "0",
+  "bps": [
+   1000,
+   1000,
+   500
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "1000000000",
+   "amounts": [
+    "100000000",
+    "100000000",
+    "50000000"
+   ],
+   "total": "250000000",
+   "capped": false
+  }
+ },
+ {
+  "name": "only above the HWM counts",
+  "cumulativePnl": "1200000000",
+  "highWaterMark": "1000000000",
+  "bps": [
+   1000,
+   1000,
+   500
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "200000000",
+   "amounts": [
+    "20000000",
+    "20000000",
+    "10000000"
+   ],
+   "total": "50000000",
+   "capped": false
+  }
+ },
+ {
+  "name": "below HWM gives nothing",
+  "cumulativePnl": "400000000",
+  "highWaterMark": "1000000000",
+  "bps": [
+   1000,
+   1000,
+   500
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "0",
+   "amounts": [
+    "0",
+    "0",
+    "0"
+   ],
+   "total": "0",
+   "capped": false
+  }
+ },
+ {
+  "name": "negative HWM, recovery to positive",
+  "cumulativePnl": "50000000",
+  "highWaterMark": "-150000000",
+  "bps": [
+   2500
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "200000000",
+   "amounts": [
+    "50000000"
+   ],
+   "total": "50000000",
+   "capped": false
+  }
+ },
+ {
+  "name": "cap scales proportionally",
+  "cumulativePnl": "1000000000",
+  "highWaterMark": "0",
+  "bps": [
+   1000,
+   1000,
+   500
+  ],
+  "maxTotal": "100000000",
+  "expected": {
+   "eligible": "1000000000",
+   "amounts": [
+    "40000000",
+    "40000000",
+    "20000000"
+   ],
+   "total": "100000000",
+   "capped": true
+  }
+ },
+ {
+  "name": "cap with uneven rounding",
+  "cumulativePnl": "999999999",
+  "highWaterMark": "0",
+  "bps": [
+   3333,
+   3333,
+   3334
+  ],
+  "maxTotal": "7",
+  "expected": {
+   "eligible": "999999999",
+   "amounts": [
+    "2",
+    "2",
+    "2"
+   ],
+   "total": "6",
+   "capped": true
+  }
+ },
+ {
+  "name": "tiny eligible rounds to zero",
+  "cumulativePnl": "9",
+  "highWaterMark": "0",
+  "bps": [
+   1000,
+   1000,
+   500
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "9",
+   "amounts": [
+    "0",
+    "0",
+    "0"
+   ],
+   "total": "0",
+   "capped": false
+  }
+ },
+ {
+  "name": "tiny eligible partial rounding",
+  "cumulativePnl": "19",
+  "highWaterMark": "0",
+  "bps": [
+   1000,
+   1000,
+   500
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "19",
+   "amounts": [
+    "1",
+    "1",
+    "0"
+   ],
+   "total": "2",
+   "capped": false
+  }
+ },
+ {
+  "name": "100% to one vault",
+  "cumulativePnl": "123456789",
+  "highWaterMark": "0",
+  "bps": [
+   10000
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "123456789",
+   "amounts": [
+    "123456789"
+   ],
+   "total": "123456789",
+   "capped": false
+  }
+ },
+ {
+  "name": "eight splits",
+  "cumulativePnl": "777777777",
+  "highWaterMark": "0",
+  "bps": [
+   1250,
+   1250,
+   1250,
+   1250,
+   1250,
+   1250,
+   1250,
+   1250
+  ],
+  "maxTotal": "18446744073709551615",
+  "expected": {
+   "eligible": "777777777",
+   "amounts": [
+    "97222222",
+    "97222222",
+    "97222222",
+    "97222222",
+    "97222222",
+    "97222222",
+    "97222222",
+    "97222222"
+   ],
+   "total": "777777776",
+   "capped": false
+  }
+ },
+ {
+  "name": "max_total zero",
+  "cumulativePnl": "1000000000",
+  "highWaterMark": "0",
+  "bps": [
+   1000
+  ],
+  "maxTotal": "0",
+  "expected": {
+   "eligible": "1000000000",
+   "amounts": [
+    "0"
+   ],
+   "total": "0",
+   "capped": true
+  }
+ }
+]
