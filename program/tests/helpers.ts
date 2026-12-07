@@ -55,7 +55,7 @@ export class TestEnv {
     const conn = new Connection("http://127.0.0.1:1"); // never used: instructions are built offline
     this.payer = Keypair.generate();
     this.program = new Program(idl, new AnchorProvider(conn, new Wallet(this.payer), {}));
-    this.coder = new BorshCoder(idl);
+    this.coder = this.program.coder as BorshCoder; // camelCase names, like the app
     this.svm.airdrop(this.payer.publicKey, 1_000_000_000_000n);
     this.setTime(NOW);
     this.mintAuthority = this.payer;
