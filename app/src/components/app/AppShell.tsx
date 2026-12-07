@@ -237,7 +237,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <SidebarBody />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/80 px-4 backdrop-blur-xl md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/95 px-4 md:px-8">
           <button className="grid size-9 place-items-center rounded-xl ring-1 ring-line lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="size-4" />
           </button>

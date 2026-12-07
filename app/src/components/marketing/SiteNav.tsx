@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
+  { href: "#live", label: "Live" },
   { href: "#vaults", label: "Vaults" },
   { href: "#security", label: "Security" },
   { href: "#faq", label: "FAQ" },
@@ -27,7 +28,7 @@ export function SiteNav() {
       <nav
         className={cn(
           "mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-3 pl-5 transition-all duration-300",
-          scrolled ? "bg-white/75 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)] ring-1 ring-black/5 backdrop-blur-xl" : "bg-transparent",
+          scrolled ? "bg-white/75 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)] ring-1 ring-black/5 backdrop-blur-md" : "bg-transparent",
         )}
       >
         <Link href="/" aria-label="MORROW home">

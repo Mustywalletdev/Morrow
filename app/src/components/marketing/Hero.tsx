@@ -1,44 +1,27 @@
-"use client";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Baby, CalendarClock, Check, HandCoins, House, LockKeyhole, PiggyBank, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
 /** Small white tile floating around the hero, like an object on a desk. */
 function Tile({ className, children, delay = 0, rotate = 0 }: { className?: string; children: React.ReactNode; delay?: number; rotate?: number }) {
-  const reduce = useReducedMotion();
   return (
-    <motion.div
-      aria-hidden="true"
-      initial={reduce ? false : { opacity: 0, scale: 0.85 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.9, delay: 0.3 + delay, ease }}
-      className={cn("absolute hidden lg:block", className)}
-    >
+    <div aria-hidden="true" style={{ animationDelay: `${0.3 + delay}s` }} className={cn("rise absolute hidden lg:block", className)}>
       <div
         style={{ rotate: `${rotate}deg`, animationDelay: `${delay * 2}s` }}
         className="animate-float rounded-[22px] bg-gradient-to-b from-white to-[#f3f3f1] p-1 shadow-[0_30px_50px_-20px_rgb(0_0_0/0.25),0_2px_6px_rgb(0_0_0/0.06),inset_0_1px_0_white] ring-1 ring-black/[0.04]"
       >
         {children}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export function Hero() {
-  const reduce = useReducedMotion();
-  const up = (d: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, delay: d, ease },
-  });
   return (
     <section className="relative overflow-hidden pt-32 md:pt-40">
       <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-      <div className="pointer-events-none absolute left-1/2 top-24 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-white blur-3xl" />
+      <div className="pointer-events-none absolute left-1/2 top-0 h-[760px] w-[1200px] -translate-x-1/2 bg-[radial-gradient(closest-side,white,transparent)]" />
 
       {/* Floating objects */}
       <Tile className="left-[8%] top-36" rotate={-8}>
@@ -74,26 +57,17 @@ export function Hero() {
       </Tile>
 
       <div className="relative mx-auto max-w-4xl px-6 text-center">
-        <motion.div {...up(0)} className="mb-7 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] text-ink/70 shadow-sm ring-1 ring-black/5">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-gain opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-gain" />
-          </span>
-          Live on Solana devnet
-          <span className="text-ink/25">·</span>
-          <span className="font-mono text-xs">v0.1</span>
-        </motion.div>
-        <motion.h1 {...up(0.08)} className="font-display text-[44px] font-medium leading-[0.98] tracking-[-0.045em] text-balance sm:text-6xl md:text-[84px]">
+        <h1 style={{ animationDelay: "0s" }} className="rise font-display text-[44px] font-medium leading-[0.98] tracking-[-0.045em] text-balance sm:text-6xl md:text-[84px]">
           Turn winning trades into{" "}
           <span className="relative whitespace-nowrap">
             <span className="absolute inset-x-[-0.12em] bottom-[0.06em] top-[0.18em] -z-10 rounded-[0.3em] bg-lime-soft" />
             tomorrow.
           </span>
-        </motion.h1>
-        <motion.p {...up(0.16)} className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60 md:text-xl">
+        </h1>
+        <p style={{ animationDelay: "0.16s" }} className="rise mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60 md:text-xl">
           Every time you close a trade in profit, MORROW offers to put part of it aside for your child, your home or your future, in one tap.
-        </motion.p>
-        <motion.div {...up(0.24)} className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        </p>
+        <div style={{ animationDelay: "0.24s" }} className="rise mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button asChild size="lg" className="pl-5 pr-4">
             <Link href="/app">
               <span className="size-2 rounded-full bg-lime" /> Start saving <ArrowRight />
@@ -102,21 +76,16 @@ export function Hero() {
           <Button asChild size="lg" variant="light">
             <a href="#how">See how it works</a>
           </Button>
-        </motion.div>
-        <motion.p {...up(0.3)} className="mt-5 text-xs text-ink/40">
+        </div>
+        <p style={{ animationDelay: "0.3s" }} className="rise mt-5 text-xs text-ink/40">
           Free to use · Test tokens only · Your keys, your vaults
-        </motion.p>
+        </p>
       </div>
 
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 60 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.1, delay: 0.35, ease }}
-        className="relative mx-auto mt-16 max-w-5xl px-4 md:mt-20"
-      >
+      <div style={{ animationDelay: "0.3s", ["--rise" as string]: "48px" }} className="rise relative mx-auto mt-16 max-w-5xl px-4 md:mt-20">
         <ProductMock />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-paper to-transparent" />
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -130,7 +99,7 @@ const ROWS = [
 /** The save prompt as it appears in the app, drawn in HTML. */
 function ProductMock() {
   return (
-    <div className="rounded-[28px] bg-white/70 p-2 shadow-[0_50px_100px_-30px_rgb(0_0_0/0.35)] ring-1 ring-black/5 backdrop-blur">
+    <div className="rounded-[28px] bg-white/70 p-2 shadow-[0_50px_100px_-30px_rgb(0_0_0/0.35)] ring-1 ring-black/5">
       <div className="overflow-hidden rounded-[22px] bg-white ring-1 ring-black/5">
         <div className="flex items-center gap-2 border-b border-black/5 px-4 py-3">
           <span className="size-2.5 rounded-full bg-black/10" />

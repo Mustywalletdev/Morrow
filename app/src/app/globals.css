@@ -30,6 +30,10 @@
     0%, 100% { transform: translateY(0) rotate(var(--tw-rotate, 0)); }
     50% { transform: translateY(-12px) rotate(var(--tw-rotate, 0)); }
   }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(var(--rise, 20px)); }
+    to { opacity: 1; transform: none; }
+  }
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
@@ -93,4 +97,24 @@
 }
 .wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
   background: #1d1d21 !important;
+}
+
+/* Entrance animations in CSS: they run as soon as the HTML paints, with no wait for JavaScript. */
+.rise {
+  animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Scroll reveal where the browser supports scroll-driven animations; elsewhere content is simply visible. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+    --rise: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .reveal {
+    animation: none !important;
+  }
 }

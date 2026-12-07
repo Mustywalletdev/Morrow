@@ -250,7 +250,7 @@ export function VaultTypes() {
         </Reveal>
         <Reveal className="md:col-span-4" delay={0.1}>
           <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-7 text-white md:p-9">
-            <div className="pointer-events-none absolute -right-16 -top-16 size-72 rounded-full bg-lime/20 blur-3xl" />
+            <div className="pointer-events-none absolute -right-16 -top-16 size-96 rounded-full bg-[radial-gradient(closest-side,rgb(226_241_99/0.2),transparent)]" />
             <div className="relative flex h-full flex-col justify-between gap-10">
               <div className="flex items-start justify-between">
                 <span className="grid size-12 place-items-center rounded-2xl bg-white/10">
@@ -447,8 +447,8 @@ export function CTA() {
   return (
     <section className="px-3 pt-24 md:px-6 md:pt-32">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] bg-ink px-6 py-28 text-center text-white md:py-36">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[1100px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 blur-[100px]" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-40 w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/60 blur-[90px]" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-[640px] w-[1400px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(255_255_255/0.55),transparent)]" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[900px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(226_241_99/0.5),transparent)]" />
         <Reveal className="relative">
           <h2 className="mx-auto max-w-2xl font-display text-4xl font-medium leading-[1.02] tracking-[-0.04em] md:text-6xl">Make your next win last longer than the trade.</h2>
           <p className="mx-auto mt-5 max-w-md text-white/55">Connect a wallet, create your first vault and set your splits. It takes about two minutes on devnet.</p>

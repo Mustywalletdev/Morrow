@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { Eyebrow, Headline } from "./Sections";
 import { Reveal } from "./Reveal";
+import { LazyVisible } from "@/components/LazyVisible";
 
 const Globe = dynamic(() => import("./Globe"), { ssr: false, loading: () => <div className="aspect-square w-full" /> });
 
@@ -25,9 +26,11 @@ export function Worldwide() {
         </p>
       </Reveal>
       <div className="relative mx-auto -mt-4 max-w-[760px] px-6">
-        <Globe />
+        <LazyVisible fallback={<div className="aspect-square w-full" />}>
+          <Globe />
+        </LazyVisible>
         {CHIPS.map((c) => (
-          <span key={c.l} className={`absolute rounded-full bg-white/90 px-3 py-1.5 font-mono text-xs text-ink/60 shadow-sm ring-1 ring-black/5 backdrop-blur ${c.c}`}>
+          <span key={c.l} className={`absolute rounded-full bg-white/90 px-3 py-1.5 font-mono text-xs text-ink/60 shadow-sm ring-1 ring-black/5 ${c.c}`}>
             {c.l}
           </span>
         ))}

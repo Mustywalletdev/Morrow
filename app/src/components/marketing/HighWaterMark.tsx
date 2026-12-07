@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic";
 import { Eyebrow, Headline } from "./Sections";
 import { Reveal } from "./Reveal";
+import { LazyVisible } from "@/components/LazyVisible";
 
 const HwmChart = dynamic(() => import("./HwmChart"), { ssr: false, loading: () => <div className="h-[300px]" /> });
 
@@ -43,7 +44,9 @@ export function HighWaterMark() {
                 <span className="rounded-full bg-paper px-2 py-1 text-ink/50 ring-1 ring-black/5">1 drawdown</span>
               </div>
             </div>
-            <HwmChart />
+            <LazyVisible fallback={<div className="h-[300px]" />}>
+              <HwmChart />
+            </LazyVisible>
             <p className="mt-3 text-xs text-ink/40">Illustration. The dots mark saves; the drawdown on Friday triggers no prompt until PnL passes $1,033 again.</p>
           </div>
         </Reveal>

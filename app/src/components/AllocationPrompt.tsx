@@ -15,7 +15,7 @@ export default function AllocationPrompt({ onSkip }: { onSkip?: () => void }) {
   const vault = (id: number) => vaults.find((v) => v.vaultId === id);
   return (
     <section className="relative overflow-hidden rounded-[28px] bg-white p-6 text-ink shadow-[0_30px_80px_-30px_rgb(226_241_99/0.35)] md:p-7">
-      <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-lime/50 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(226_241_99/0.45),transparent)]" />
       <div className="relative">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-[11px] text-white">
           <Sparkles className="size-3 text-lime" /> {usd(preview.plan.eligible)} of new realized profit
