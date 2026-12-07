@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader, Stat } from "@/components/app/kit";
+import { ConnectButtons } from "@/components/app/ConnectButtons";
 import { MarketStrip } from "@/components/live/MarketStrip";
 import { MarketChart } from "@/components/live/MarketChart";
 import { ActivityFeed, PulseStats } from "@/components/live/ProtocolPulse";
@@ -29,19 +30,45 @@ export default function Overview() {
       {wallet ? (
         <Dashboard />
       ) : (
-        <PageHeader
-          title="MORROW, live"
-          description="Everything below is read live from Solana devnet and the markets. Connect a wallet at the top right to start saving."
-          actions={
-            <Button variant="primary" asChild>
-              <Link href="/app/trade">
-                Trade <ArrowRight />
-              </Link>
-            </Button>
-          }
-        />
+        <GetStarted />
       )}
       <LiveNetwork />
+    </div>
+  );
+}
+
+const PREVIEW_STEPS = [
+  { t: "Connect a wallet", d: "A browser wallet on devnet, or an instant test wallet." },
+  { t: "Get test SOL and 1,000 dUSDT", d: "Free devnet tokens, one tap each." },
+  { t: "Activate MORROW", d: "Records your starting point so only new profit counts." },
+  { t: "Create a vault and set your splits", d: "A child, a home, savings: each with its own rule." },
+  { t: "Trade, then save in one tap", d: "Close a winning trade and MORROW offers to save your split." },
+];
+
+function GetStarted() {
+  return (
+    <div className="relative overflow-hidden rounded-[28px] bg-surface-2 ring-1 ring-line">
+      <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(226_241_99/0.18),transparent)]" />
+      <div className="relative grid grid-cols-1 gap-8 p-6 md:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <div>
+          <h1 className="font-display text-3xl font-medium tracking-tight md:text-4xl">Save from every winning trade.</h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/55">
+            Everything here runs on Solana devnet with test tokens. Connect a wallet and you can do all of it in about two minutes.
+          </p>
+          <ConnectButtons className="mt-6" />
+        </div>
+        <ol className="space-y-2">
+          {PREVIEW_STEPS.map((s, i) => (
+            <li key={s.t} className="flex gap-3 rounded-2xl bg-white/[0.025] p-3 ring-1 ring-white/[0.06]">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/[0.06] text-xs text-white/60 ring-1 ring-line">{i + 1}</span>
+              <span>
+                <span className="block text-sm font-medium">{s.t}</span>
+                <span className="block text-xs text-white/45">{s.d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }
@@ -72,8 +99,8 @@ function LiveNetwork() {
           <CardHeader>
             <CardTitle>Markets</CardTitle>
             <Button size="sm" variant="quiet" asChild>
-              <Link href="/app/trade">
-                Trade {symbol}-PERP <ArrowRight />
+              <Link href={`/app/trade?m=${symbol}`}>
+                {symbol}-PERP <ArrowRight />
               </Link>
             </Button>
           </CardHeader>

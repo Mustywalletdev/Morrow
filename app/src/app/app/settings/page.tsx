@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { EmptyState, PageHeader } from "@/components/app/kit";
+import { ConnectButtons } from "@/components/app/ConnectButtons";
 import { PURPOSE } from "@/components/app/purpose";
 import TxStatus from "@/components/TxStatus";
 
@@ -45,7 +46,10 @@ export default function SplitsPage() {
     return (
       <div>
         <PageHeader title="Splits" description="Choose what share of each new trading profit goes to each vault." />
-        <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet at the top right to set your splits.</p>
+        <div className="flex flex-col gap-4 rounded-3xl bg-surface-2 p-5 ring-1 ring-line md:flex-row md:items-center">
+          <p className="flex-1 text-sm text-white/55">Connect a wallet to choose what share of each win goes to each vault.</p>
+          <ConnectButtons size="sm" />
+        </div>
       </div>
     );
   if (!config)

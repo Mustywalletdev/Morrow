@@ -26,3 +26,21 @@ export function devWallet(name: DevWalletName): KeypairWallet {
 export function resetDevWallets() {
   for (const n of DEV_WALLET_NAMES) localStorage.removeItem(key(n));
 }
+
+/**
+ * Devnet test wallet: a key generated in this browser and kept in localStorage, so anyone can try every
+ * feature without installing a wallet. Devnet only (test SOL and test dollars); never offered on mainnet.
+ */
+export const TEST_WALLET = "Test wallet" as const;
+const TEST_KEY = "morrow.devnet.testwallet";
+
+export function testWallet(): KeypairWallet {
+  const stored = localStorage.getItem(TEST_KEY);
+  let kp: Keypair;
+  if (stored) kp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(stored)));
+  else {
+    kp = Keypair.generate();
+    localStorage.setItem(TEST_KEY, JSON.stringify(Array.from(kp.secretKey)));
+  }
+  return new KeypairWallet(kp);
+}

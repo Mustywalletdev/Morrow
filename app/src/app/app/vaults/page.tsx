@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, PageHeader } from "@/components/app/kit";
+import { ConnectButtons } from "@/components/app/ConnectButtons";
 import { useProtocolStats } from "@/hooks/useLive";
 import { CreateVaultDialog, VaultCard, vaultHref } from "@/components/app/VaultViews";
 import { usd } from "@/lib/format";
@@ -38,7 +39,10 @@ export default function VaultsPage() {
       />
 
       {!wallet ? (
-        <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet at the top right to see and create your own vaults.</p>
+        <Card className="flex flex-col gap-4 p-5 md:flex-row md:items-center">
+          <p className="flex-1 text-sm text-white/55">Connect a wallet to create your own vaults. Anyone can browse the vaults below.</p>
+          <ConnectButtons size="sm" />
+        </Card>
       ) : loading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (

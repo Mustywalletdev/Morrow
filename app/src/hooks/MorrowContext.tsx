@@ -13,14 +13,15 @@ import { api } from "@/lib/api";
 import type { VelocityVenue } from "@/lib/perps/velocity";
 import type { PerpsVenue, WalletLike } from "@/lib/perps/types";
 import { localnet, type LocalnetInfo } from "@/lib/localnet";
-import { devWallet, type DevWalletName } from "@/lib/devWallets";
+import { TEST_WALLET, devWallet, testWallet, type DevWalletName } from "@/lib/devWallets";
 
 interface Ctx {
   connection: Connection;
   wallet: WalletLike | null;
   /** Localnet demo wallet in use, if any. */
-  devWalletName: DevWalletName | null;
-  setDevWalletName: (n: DevWalletName | null) => void;
+  /** Localnet demo wallet, or the devnet in-browser test wallet. */
+  devWalletName: DevWalletName | typeof TEST_WALLET | null;
+  setDevWalletName: (n: DevWalletName | typeof TEST_WALLET | null) => void;
   morrow: MorrowClient;
   venue: PerpsVenue | null;
   venueError: string | null;
@@ -38,7 +39,7 @@ const MorrowCtx = createContext<Ctx | null>(null);
 export function MorrowProvider({ children }: { children: ReactNode }) {
   const { connection } = useConnection();
   const adapter = useWallet();
-  const [devWalletName, setDevWalletNameState] = useState<DevWalletName | null>(null);
+  const [devWalletName, setDevWalletNameState] = useState<DevWalletName | typeof TEST_WALLET | null>(null);
   const [venue, setVenue] = useState<PerpsVenue | null>(null);
   const [venueError, setVenueError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -54,17 +55,26 @@ export function MorrowProvider({ children }: { children: ReactNode }) {
   }, []);
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
 
+  const activeKey = CLUSTER === "localnet" ? "morrow.localnet.active" : "morrow.devnet.active";
   useEffect(() => {
-    if (CLUSTER === "localnet") setDevWalletNameState((localStorage.getItem("morrow.localnet.active") as DevWalletName) || null);
-  }, []);
-  const setDevWalletName = useCallback((n: DevWalletName | null) => {
-    if (n) localStorage.setItem("morrow.localnet.active", n);
-    else localStorage.removeItem("morrow.localnet.active");
-    setDevWalletNameState(n);
-  }, []);
+    setDevWalletNameState((localStorage.getItem(activeKey) as DevWalletName | typeof TEST_WALLET) || null);
+  }, [activeKey]);
+  const setDevWalletName = useCallback(
+    (n: DevWalletName | typeof TEST_WALLET | null) => {
+      if (n) localStorage.setItem(activeKey, n);
+      else localStorage.removeItem(activeKey);
+      setDevWalletNameState(n);
+    },
+    [activeKey],
+  );
+  // Connecting a browser wallet replaces the test wallet.
+  useEffect(() => {
+    if (adapter.connected && devWalletName === TEST_WALLET) setDevWalletName(null);
+  }, [adapter.connected, devWalletName, setDevWalletName]);
 
   const wallet: WalletLike | null = useMemo(() => {
-    if (CLUSTER === "localnet" && devWalletName) return devWallet(devWalletName);
+    if (CLUSTER === "devnet" && devWalletName === TEST_WALLET) return testWallet();
+    if (CLUSTER === "localnet" && devWalletName && devWalletName !== TEST_WALLET) return devWallet(devWalletName);
     if (adapter.publicKey && adapter.signTransaction && adapter.signAllTransactions) {
       return { publicKey: adapter.publicKey, signTransaction: adapter.signTransaction, signAllTransactions: adapter.signAllTransactions } as WalletLike;
     }

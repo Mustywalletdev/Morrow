@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ArrowUpRight, ChartCandlestick, Code, Copy, ExternalLink, House, LayoutDashboard, LogOut, Menu, SlidersHorizontal, Vault, Wallet } from "lucide-react";
+import { ArrowUpRight, ChartCandlestick, Code, Copy, ExternalLink, FlaskConical, House, LayoutDashboard, LogOut, Menu, SlidersHorizontal, Vault, Wallet } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useMorrowContext } from "@/hooks/MorrowContext";
 import { humanAge, useOracleStatus } from "@/hooks/useOracleStatus";
 import { CLUSTER, MORROW_PROGRAM_ID, explorerAddress } from "@/lib/config";
-import { DEV_WALLET_NAMES, resetDevWallets, type DevWalletName } from "@/lib/devWallets";
+import { DEV_WALLET_NAMES, TEST_WALLET, resetDevWallets, type DevWalletName } from "@/lib/devWallets";
 import { shortKey } from "@/lib/format";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -124,15 +124,45 @@ function DevWalletPicker() {
   );
 }
 
+const ITEM = "flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/[0.07]";
+
 export function WalletControl({ compact = false }: { compact?: boolean }) {
-  const { wallet, devWalletName } = useMorrowContext();
+  const { wallet, devWalletName, setDevWalletName } = useMorrowContext();
   const { disconnect, wallet: adapter } = useWallet();
   const { setVisible } = useWalletModal();
   if (!wallet) {
+    if (CLUSTER !== "devnet")
+      return (
+        <Button variant="primary" size={compact ? "sm" : "md"} className={cn(!compact && "w-full")} onClick={() => setVisible(true)}>
+          <Wallet /> Connect wallet
+        </Button>
+      );
     return (
-      <Button variant="primary" size={compact ? "sm" : "md"} className={cn(!compact && "w-full")} onClick={() => setVisible(true)}>
-        <Wallet /> Connect wallet
-      </Button>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <Button variant="primary" size={compact ? "sm" : "md"} className={cn(!compact && "w-full")}>
+            <Wallet /> Connect wallet
+          </Button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content sideOffset={8} align="end" className="dark z-50 w-72 rounded-2xl border border-line bg-surface-2 p-1.5 text-sm text-white shadow-2xl">
+            <DropdownMenu.Item className={ITEM} onSelect={() => setVisible(true)}>
+              <Wallet className="size-4 text-white/60" />
+              <span>
+                <span className="block">Browser wallet</span>
+                <span className="block text-xs text-white/45">Phantom, Solflare, Backpack… set to devnet</span>
+              </span>
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className={ITEM} onSelect={() => setDevWalletName(TEST_WALLET)}>
+              <FlaskConical className="size-4 text-lime" />
+              <span>
+                <span className="block">Instant test wallet</span>
+                <span className="block text-xs text-white/45">Created in this browser. Devnet test tokens only.</span>
+              </span>
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
     );
   }
   const addr = wallet.publicKey.toBase58();
@@ -178,12 +208,12 @@ export function WalletControl({ compact = false }: { compact?: boolean }) {
               <ExternalLink className="size-4 text-white/50" /> View on Explorer
             </a>
           </DropdownMenu.Item>
-          {!devWalletName && (
+          {(!devWalletName || devWalletName === TEST_WALLET) && (
             <>
               <DropdownMenu.Separator className="my-1 h-px bg-white/[0.06]" />
               <DropdownMenu.Item
                 className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-loss outline-none data-[highlighted]:bg-white/[0.07]"
-                onSelect={() => disconnect()}
+                onSelect={() => (devWalletName === TEST_WALLET ? setDevWalletName(null) : disconnect())}
               >
                 <LogOut className="size-4" /> Disconnect
               </DropdownMenu.Item>
