@@ -8,6 +8,8 @@ export interface MarketTicker {
   symbol: string;
   /** e.g. "SOL" */
   base: string;
+  /** Listed on Velocity devnet (otherwise watch-only). */
+  tradable: boolean;
   price: number | null;
   bid?: number;
   ask?: number;
@@ -42,7 +44,7 @@ async function get<T>(path: string): Promise<T> {
 }
 
 export const api = {
-  health: () => get<{ pyth: boolean; markets: string }>("/api/health"),
+  health: () => get<{ pyth: boolean; rpc: "helius" | "public"; markets: string }>("/api/health"),
   markets: () => get<{ source: string; markets: MarketTicker[] }>("/api/markets"),
   candles: (symbol: string, tf = 900) => get<{ candles: Candle[] }>(`/api/candles?symbol=${encodeURIComponent(symbol)}&tf=${tf}`),
   pythUpdate: (feedIds: number[]) => get<PythUpdate>(`/api/pyth/update?feeds=${feedIds.join(",")}`),

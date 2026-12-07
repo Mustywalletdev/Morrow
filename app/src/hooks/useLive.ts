@@ -5,7 +5,7 @@ import { Connection } from "@solana/web3.js";
 import { useAsync } from "./useAsync";
 import { api, type Candle, type MarketTicker } from "@/lib/api";
 import { MorrowClient, type ActivityEntry, type ProtocolStats } from "@/lib/morrow/client";
-import { MORROW_PROGRAM_ID, RPC_URL } from "@/lib/config";
+import { MORROW_PROGRAM_ID, resolveRpcUrl } from "@/lib/config";
 
 /** Re-runs every `ms` while the page is visible. */
 function useTicker(ms: number) {
@@ -20,7 +20,7 @@ function useTicker(ms: number) {
 export function useProtocolStats(morrow?: MorrowClient) {
   const tick = useTicker(30_000);
   const { data, error, loading } = useAsync<{ stats: ProtocolStats; activity: ActivityEntry[] }>(async () => {
-    const m = morrow ?? new MorrowClient(new Connection(RPC_URL, "confirmed"), MORROW_PROGRAM_ID);
+    const m = morrow ?? new MorrowClient(new Connection(await resolveRpcUrl(), "confirmed"), MORROW_PROGRAM_ID);
     const [stats, activity] = await Promise.all([m.fetchProtocolStats(), m.fetchRecentActivity(25)]);
     // Deposit/withdraw events carry only the vault address; name them from the vault accounts.
     const names = new Map(stats.vaults.map((v) => [v.address.toBase58(), v.name]));
