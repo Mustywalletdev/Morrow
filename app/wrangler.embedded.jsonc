@@ -7,5 +7,5 @@
   "workers_dev": true,
   "preview_urls": true,
   "find_additional_modules": false,
-  "rules": [{ "type": "Data", "globs": ["**/out/**", "../out/**"], "fallthrough": false }]
+  "rules": [{ "type": "Data", "globs": ["**/out/**", "../out/**"], "fallthrough": true }]
 }

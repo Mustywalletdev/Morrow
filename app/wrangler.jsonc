@@ -1,11 +1,15 @@
 // Cloudflare Workers static assets: the Next.js static export in ./out, served from Cloudflare's edge.
-// No server code runs: the app talks to Solana devnet RPC directly from the browser.
+// The Worker script (worker/index.ts) only answers /api/* (market data, Pyth signed updates); every other
+// path is served straight from the static assets without running it.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "morrow",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
