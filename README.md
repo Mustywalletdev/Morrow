@@ -43,16 +43,29 @@ Anyone can deposit into any vault, so a grandparent can add to a child's fund. F
 | Devnet program | Deployed: [`3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv`](https://explorer.solana.com/address/3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv?cluster=devnet), 335,712 bytes, 1.3× upgrade headroom ([deploy transaction](https://explorer.solana.com/tx/5m9GGW1t4okspdv67jLi669o4s3nmnqq6ovqJmmbY9vPBeM34vdjGGc2LrPNrjUj8Thy6exUqw4w7yebdcDp8LhC?cluster=devnet)) |
 | Devnet flows | Onboarding, vault creation, splits, deposits, an allowed withdrawal and a rejected one, run on devnet with `app/scripts/devnet-vaults.ts` (signatures in `docs/DEVNET_RUN.md`) |
 | Website | Landing page and app on Cloudflare Workers, pointed at devnet |
+| Devnet trading | Works on Velocity devnet: each order first posts a fresh Pyth Pro price on-chain. A browser test runs the whole app flow on devnet (dUSDT faucet, activate, vault, splits, deposit, open, close, vault deposit) |
 | End-to-end trading demo | Passes on the local Velocity fork, both scripted and through the UI in a browser |
 
-### About the trading demo
+### About trading on devnet
 
-On the live site, everything except trading works on public devnet: onboarding, vaults, splits, deposits, withdrawals
-and the dUSDT faucet. The trade page checks Velocity's devnet price feed and disables orders while it is paused.
+Velocity's devnet markets read Pyth Lazer price accounts, and Velocity's own devnet price pusher is not always running
+(the SOL-PERP feed had been stale for days when this was built). MORROW does not depend on it: on devnet, every order
+transaction starts with Velocity's permissionless `postPythLazerOracleUpdate`, carrying a Pyth Pro (Lazer) update
+signed by Pyth and fetched by the site's Worker (`/api/pyth/update`). The transaction is
+`[compute budget, ed25519 verify, post Pyth update, Velocity order]`, about 980 bytes.
 
-The full trading demo, with a profitable close and the one-tap save, runs on a **local fork**, not on public devnet. Velocity's devnet markets use Pyth Lazer
-price feeds, and the SOL-PERP feed had not been updated for days when this was built, so devnet trades cannot fill.
-`npm run smoke` shows the feed's current age.
+- Needs the `PYTH_API_KEY` Worker secret (see Deployment). Without it, the trade page shows that orders are paused.
+- SOL, BTC and ETH are tradable (the markets Velocity lists on devnet). HYPE and ZEC, Velocity mainnet markets, are
+  shown watch-only with live prices and charts.
+- Fills come from Velocity's devnet market and can sit some way off the reference price.
+- No wallet install needed: **Use a test wallet** creates a devnet key in the browser (localStorage, devnet only).
+  Browser wallets (Phantom, Solflare, Backpack) work as usual.
+- `DEPLOYER_KEYPAIR=… PYTH_API_KEY=… npx tsx scripts/devnet-trade.ts` opens and closes 0.1 SOL-PERP from a script.
+
+The one-tap save needs a realized profit, which on devnet means a winning trade. The local fork below can set the
+price, so it shows the full profit-and-save path on demand.
+
+### The local fork
 
 The local fork runs **Velocity's real program**, copied byte for byte from its devnet deployment, together with
 MORROW's program, in an in-process Solana VM. Market accounts are cloned from devnet on first use. Two things are
@@ -205,8 +218,23 @@ push. It uploads the program binary and IDL as artifacts.
 
 ### Website (Cloudflare)
 
-The site is a static Next.js export: no server code, and the browser talks to Solana devnet RPC directly. It is
-served by Cloudflare Workers.
+The site is a static Next.js export served by a Cloudflare Worker (`app/worker/`), which also answers a small API:
+
+| Route | What it does |
+|---|---|
+| `GET /api/health` | Which live sources are configured (`pyth`, `rpc: helius \| public`) |
+| `GET /api/markets` | Spot prices and 24h stats for SOL, BTC, ETH, HYPE, ZEC (Coinbase public API, cached 5 s) |
+| `GET /api/candles?symbol=SOL&tf=900` | OHLC candles for the charts |
+| `GET /api/pyth/update?feeds=6,1,2,8` | One signed Pyth Pro update in Solana format, for Velocity's `postPythLazerOracleUpdate` |
+| `POST /api/rpc` (and WebSocket) | Devnet JSON-RPC relay to Helius, limited to the methods the app uses |
+
+Worker secrets (Cloudflare dashboard → Workers & Pages → `morrow` → Settings → Variables and Secrets, type
+**Secret**; or `npx wrangler secret put NAME`). They stay on the server and are never sent to the browser:
+
+| Secret | Enables |
+|---|---|
+| `PYTH_API_KEY` | Devnet trading: a fresh Pyth price posted with each order |
+| `HELIUS_API_KEY` | The `/api/rpc` relay. Without it, browsers use the public devnet RPC directly, which rate-limits and refuses server IPs |
 
 - **CI (preferred):** `.github/workflows/web.yml` deploys with Workers static assets (`wrangler.jsonc`) on pushes to
   `main`, or on demand. It needs the `CLOUDFLARE_API_TOKEN` secret (an "Edit Cloudflare Workers" token) and the
@@ -247,7 +275,7 @@ Copy `.env.example` to `app/.env.local`. Every value has a default.
 | Variable | Default | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_CLUSTER` | `devnet` | `devnet` (the live site) or `localnet` (local fork) |
-| `NEXT_PUBLIC_RPC_URL` | per cluster | RPC endpoint |
+| `NEXT_PUBLIC_RPC_URL` | per cluster | RPC endpoint. On devnet, unset means `/api/rpc` when the Worker has a Helius key, else the public devnet RPC |
 | `NEXT_PUBLIC_MORROW_PROGRAM_ID` | from the IDL | MORROW program address |
 | `NEXT_PUBLIC_QUOTE_MINT` | Velocity's quote mint (dUSDT) | Savings mint override |
 | `DEVNET_RPC_URL` | public devnet | Where the local fork clones accounts from |
