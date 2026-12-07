@@ -1,13 +1,16 @@
 "use client";
 import { useState } from "react";
-import { ArrowDownToLine, Gauge, Radio, TrendingDown, TrendingUp, TriangleExclamationPoint, X } from "lucide-react";
+import { ArrowDownToLine, Gauge, Radio, TrendingDown, TrendingUp, TriangleExclamationPoint, Wallet, X, Zap } from "lucide-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { MarketStrip } from "@/components/live/MarketStrip";
+import { MarketChart } from "@/components/live/MarketChart";
 import { usePerps } from "@/hooks/usePerps";
 import { useAllocationPreview, useMorrowUser } from "@/hooks/useMorrow";
 import { useMorrowContext } from "@/hooks/MorrowContext";
 import { humanAge, useOracleStatus } from "@/hooks/useOracleStatus";
 import TxStatus from "@/components/TxStatus";
 import AllocationPrompt from "@/components/AllocationPrompt";
-import { ConnectGate, PageHeader, Stat } from "@/components/app/kit";
+import { PageHeader, Stat } from "@/components/app/kit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,17 +24,81 @@ import { cn } from "@/lib/utils";
 const BASE_DECIMALS = 9; // perp base size precision
 
 export default function TradePage() {
-  const { wallet } = useMorrowContext();
-  if (!wallet) return <ConnectGate />;
-  return <Trade />;
+  const { wallet, pythLive } = useMorrowContext();
+  const { setVisible } = useWalletModal();
+  const [base, setBase] = useState("SOL");
+  const market = `${base}-PERP`;
+  const oracle = useOracleStatus(market);
+  // Velocity's own devnet keeper can pause. When the site's Pyth Pro relay is configured, every order
+  // transaction first posts a fresh signed price, so trading works regardless.
+  const fresh = CLUSTER === "devnet" && !!pythLive;
+  const stale = !!oracle?.stale && !fresh;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Trade" description="Perpetual futures on Velocity devnet, with test dollars. When you close a position in profit, MORROW offers to save your split." />
+
+      {fresh ? (
+        <div className="flex items-start gap-3 rounded-2xl bg-lime/[0.06] p-4 text-sm ring-1 ring-lime/20">
+          <Zap className="mt-0.5 size-4 shrink-0 text-lime" />
+          <p className="text-white/60">
+            <span className="font-medium text-lime">Live prices.</span> Each order posts a fresh signed Pyth Pro price for every market on-chain in the same
+            transaction, so Velocity fills against the current price.
+          </p>
+        </div>
+      ) : (
+        stale && (
+          <div className="flex items-start gap-3 rounded-2xl bg-[#ffb37a]/[0.08] p-4 text-sm ring-1 ring-[#ffb37a]/25">
+            <TriangleExclamationPoint className="mt-0.5 size-4 shrink-0 text-[#ffb37a]" />
+            <div>
+              <div className="font-medium text-[#ffcfa8]">Velocity&apos;s devnet price for {market} is paused</div>
+              <p className="mt-1 text-white/55">
+                Last on-chain update {oracle?.ageSec != null ? `${humanAge(oracle.ageSec)} ago` : "unknown"}, and Velocity won&apos;t fill against a stale price.
+                Orders switch on once the site&apos;s live Pyth price relay is enabled. The chart, vaults, deposits and splits all work now.
+              </p>
+            </div>
+          </div>
+        )
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{market}</CardTitle>
+          {oracle && (
+            <Badge variant={stale ? "loss" : "gain"}>
+              <span className={cn("size-1.5 rounded-full", stale ? "bg-loss" : "bg-gain")} />
+              {fresh ? "Pyth Pro · live" : stale ? "Feed paused" : "Feed live"}
+            </Badge>
+          )}
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <MarketStrip selected={base} onSelect={setBase} />
+          <MarketChart symbol={base} height={360} />
+        </CardContent>
+      </Card>
+
+      {wallet ? (
+        <Trade market={market} stale={stale} />
+      ) : (
+        <Card className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <div className="font-display text-lg">Ready to place a test trade?</div>
+            <p className="mt-1 text-sm text-white/45">Connect a devnet wallet. You&apos;ll get free test SOL and 1,000 dUSDT from the Overview checklist.</p>
+          </div>
+          <Button variant="primary" onClick={() => setVisible(true)}>
+            <Wallet /> Connect wallet
+          </Button>
+        </Card>
+      )}
+    </div>
+  );
 }
 
-function Trade() {
+function Trade({ market, stale }: { market: string; stale: boolean }) {
   const { localnetInfo, refresh } = useMorrowContext();
   const { snapshot, venueReady, venueError, deposit, open, close, tx, busy } = usePerps();
   const { config } = useMorrowUser();
   const { preview } = useAllocationPreview();
-  const [market, setMarket] = useState("SOL-PERP");
   const [side, setSide] = useState<"long" | "short">("long");
   const [size, setSize] = useState("1");
   const [closeSize, setCloseSize] = useState("");
@@ -39,7 +106,6 @@ function Trade() {
   const [inputError, setInputError] = useState<string | null>(null);
   const [newPrice, setNewPrice] = useState("");
   const [promptHidden, setPromptHidden] = useState(false);
-  const oracle = useOracleStatus(market);
 
   if (venueError) return <div className="rounded-2xl bg-loss/[0.08] p-4 text-sm text-loss ring-1 ring-loss/20">Velocity: {venueError}</div>;
   if (!venueReady || !snapshot)
@@ -71,7 +137,6 @@ function Trade() {
   };
   const price = snapshot.prices[market];
   const base = market.split("-")[0];
-  const stale = !!oracle?.stale;
   const notional = (() => {
     try {
       return price != null ? Number(size) * price : null;
@@ -82,21 +147,6 @@ function Trade() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Trade" description="Perpetual futures on Velocity. When you close a position in profit, MORROW offers to save your split." />
-
-      {stale && (
-        <div className="flex items-start gap-3 rounded-2xl bg-[#ffb37a]/[0.08] p-4 text-sm ring-1 ring-[#ffb37a]/25">
-          <TriangleExclamationPoint className="mt-0.5 size-4 shrink-0 text-[#ffb37a]" />
-          <div>
-            <div className="font-medium text-[#ffcfa8]">Velocity&apos;s devnet price feed for {market} is paused</div>
-            <p className="mt-1 text-white/55">
-              Last update {oracle?.ageSec != null ? `${humanAge(oracle.ageSec)} ago` : "unknown"}. Velocity rejects fills against a stale price, so orders are disabled
-              until the feed resumes. Vaults, deposits, withdrawals and splits all work normally.
-            </p>
-          </div>
-        </div>
-      )}
-
       {!promptHidden && config && <AllocationPrompt onSkip={() => setPromptHidden(true)} />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -115,39 +165,11 @@ function Trade() {
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <Card>
-            <div className="flex flex-wrap items-center gap-2 border-b border-line p-4">
-              {snapshot.markets.map((m) => {
-                const p = snapshot.prices[m.symbol];
-                return (
-                  <button
-                    key={m.symbol}
-                    onClick={() => setMarket(m.symbol)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-2xl px-4 py-2.5 text-left ring-1 transition-colors",
-                      market === m.symbol ? "bg-white/[0.07] ring-white/20" : "ring-transparent hover:bg-white/[0.03]",
-                    )}
-                  >
-                    <span className="grid size-8 place-items-center rounded-full bg-white font-mono text-[10px] font-semibold text-ink">{m.symbol.split("-")[0]}</span>
-                    <span>
-                      <span className="block text-sm font-medium">{m.symbol}</span>
-                      <span className="block font-mono text-xs text-white/50">{p != null ? `$${p.toLocaleString("en-US", { maximumFractionDigits: 4 })}` : "–"}</span>
-                    </span>
-                  </button>
-                );
-              })}
-              <div className="ml-auto flex items-center gap-2 px-2 text-xs text-white/45">
-                {CLUSTER === "localnet" && localnetInfo?.makerQuote && market === "SOL-PERP" && (
-                  <span className="font-mono">
-                    bid ${localnetInfo.makerQuote.bid} · ask ${localnetInfo.makerQuote.ask}
-                  </span>
-                )}
-                {oracle && (
-                  <Badge variant={stale ? "loss" : "gain"}>
-                    <span className={cn("size-1.5 rounded-full", stale ? "bg-loss" : "bg-gain")} /> {stale ? "Feed paused" : "Feed live"}
-                  </Badge>
-                )}
+            {CLUSTER === "localnet" && localnetInfo?.makerQuote && market === "SOL-PERP" && (
+              <div className="border-b border-line px-6 py-3 font-mono text-xs text-white/45">
+                House maker: bid ${localnetInfo.makerQuote.bid} · ask ${localnetInfo.makerQuote.ask}
               </div>
-            </div>
+            )}
             <CardHeader>
               <CardTitle>Open positions</CardTitle>
             </CardHeader>

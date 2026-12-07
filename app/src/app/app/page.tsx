@@ -9,7 +9,11 @@ import { useFaucet } from "@/hooks/useFaucet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ConnectGate, PageHeader, Stat } from "@/components/app/kit";
+import { PageHeader, Stat } from "@/components/app/kit";
+import { MarketStrip } from "@/components/live/MarketStrip";
+import { MarketChart } from "@/components/live/MarketChart";
+import { ActivityFeed, PulseStats } from "@/components/live/ProtocolPulse";
+import { useProtocolStats } from "@/hooks/useLive";
 import { VaultRow } from "@/components/app/VaultViews";
 import AllocationPrompt from "@/components/AllocationPrompt";
 import TxStatus from "@/components/TxStatus";
@@ -20,8 +24,80 @@ import { cn } from "@/lib/utils";
 
 export default function Overview() {
   const { wallet } = useMorrowContext();
-  if (!wallet) return <ConnectGate />;
-  return <Dashboard />;
+  return (
+    <div className="space-y-10">
+      {wallet ? (
+        <Dashboard />
+      ) : (
+        <PageHeader
+          title="MORROW, live"
+          description="Everything below is read live from Solana devnet and the markets. Connect a wallet from the sidebar to start saving."
+          actions={
+            <Button variant="primary" asChild>
+              <Link href="/app/trade">
+                Trade <ArrowRight />
+              </Link>
+            </Button>
+          }
+        />
+      )}
+      <LiveNetwork />
+    </div>
+  );
+}
+
+function LiveNetwork() {
+  const { morrow } = useMorrowContext();
+  const { stats, activity, loading, error } = useProtocolStats(morrow);
+  const [symbol, setSymbol] = useState("SOL");
+  return (
+    <section className="space-y-6">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-medium tracking-tight md:text-2xl">Across MORROW</h2>
+          <p className="mt-1 text-sm text-white/45">Every account and transaction of the program on {CLUSTER}, refreshed every 30 seconds.</p>
+        </div>
+        <span className="hidden items-center gap-2 text-xs text-white/40 sm:flex">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-gain opacity-60" />
+            <span className="relative inline-flex size-2 rounded-full bg-gain" />
+          </span>
+          Live
+        </span>
+      </div>
+      {error && !stats && <div className="rounded-2xl bg-loss/[0.08] p-4 text-sm text-loss ring-1 ring-loss/20">Couldn&apos;t read devnet: {error}</div>}
+      <PulseStats stats={stats} />
+      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Markets</CardTitle>
+            <Button size="sm" variant="quiet" asChild>
+              <Link href="/app/trade">
+                Trade {symbol}-PERP <ArrowRight />
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <MarketStrip selected={symbol} onSelect={setSymbol} />
+            <MarketChart symbol={symbol} height={300} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent activity</CardTitle>
+            <Button size="sm" variant="quiet" asChild>
+              <Link href="/app/vaults">
+                Explore vaults <ArrowRight />
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <ActivityFeed activity={activity} loading={loading} limit={9} />
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  );
 }
 
 function Dashboard() {

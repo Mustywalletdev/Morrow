@@ -61,6 +61,26 @@ export type HistoryEntry = {
   signature: string;
 };
 
+export interface ProtocolStats {
+  users: number;
+  vaults: Vault[];
+  /** Sum of all vault balances. */
+  totalInVaults: bigint;
+  /** All-time amount moved from trading profit into vaults. */
+  totalFromTrading: bigint;
+  totalDeposited: bigint;
+}
+
+export type ActivityEntry = {
+  kind: "joined" | "created" | "saved" | "deposited" | "withdrawn";
+  actor: PublicKey;
+  vault?: PublicKey;
+  vaultName?: string;
+  amount?: bigint;
+  ts: number;
+  signature: string;
+};
+
 const big = (bn: BN | number) => BigInt(bn.toString());
 const variant = (o: Record<string, unknown>) => Object.keys(o)[0];
 
@@ -244,6 +264,46 @@ export class MorrowClient {
       if (v) out.push(this.decodeVault(addrs[i], v.data, t ? AccountLayout.decode(t.data).amount : 0n));
     }
     return out;
+  }
+
+  /** Every MORROW account on the cluster (getProgramAccounts by discriminator) plus vault balances. */
+  async fetchProtocolStats(): Promise<ProtocolStats> {
+    const gpa = (name: string) => this.connection.getProgramAccounts(this.programId, { filters: [{ memcmp: this.coder.accounts.memcmp(name) }] });
+    const [users, vaultAccs] = await Promise.all([gpa("userConfig"), gpa("vault")]);
+    const decoded = vaultAccs.map((a) => ({ address: a.pubkey, data: a.account.data, token: this.coder.accounts.decode("vault", a.account.data).tokenAccount as PublicKey }));
+    const balances: bigint[] = [];
+    for (let i = 0; i < decoded.length; i += 100) {
+      const infos = await this.connection.getMultipleAccountsInfo(decoded.slice(i, i + 100).map((d) => d.token));
+      for (const t of infos) balances.push(t ? AccountLayout.decode(t.data).amount : 0n);
+    }
+    const vaults = decoded.map((d, i) => this.decodeVault(d.address, d.data, balances[i]));
+    const sum = (f: (v: Vault) => bigint) => vaults.reduce((a, v) => a + f(v), 0n);
+    return { users: users.length, vaults, totalInVaults: sum((v) => v.balance), totalFromTrading: sum((v) => v.totalFromTrading), totalDeposited: sum((v) => v.totalDeposited) };
+  }
+
+  /** Latest MORROW activity across all users, from the program's own transactions. */
+  async fetchRecentActivity(limit = 20): Promise<ActivityEntry[]> {
+    const sigs = (await this.connection.getSignaturesForAddress(this.programId, { limit })).filter((s) => !s.err);
+    if (!sigs.length) return [];
+    const txs = await this.connection.getTransactions(
+      sigs.map((s) => s.signature),
+      { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
+    );
+    const out: ActivityEntry[] = [];
+    txs.forEach((tx, i) => {
+      if (!tx?.meta?.logMessages) return;
+      const signature = sigs[i].signature;
+      for (const ev of this.parseEvents(tx.meta.logMessages)) {
+        const d = ev.data;
+        const ts = Number(d.ts?.toString() ?? tx.blockTime ?? 0);
+        if (ev.name === "userInitialized") out.push({ kind: "joined", actor: d.owner, ts, signature });
+        if (ev.name === "vaultCreated") out.push({ kind: "created", actor: d.owner, vault: d.vault, vaultName: d.name, ts, signature });
+        if (ev.name === "allocated") out.push({ kind: "saved", actor: d.owner, vault: d.vault, amount: big(d.amount), ts, signature });
+        if (ev.name === "deposited") out.push({ kind: "deposited", actor: d.depositor, vault: d.vault, amount: big(d.amount), ts, signature });
+        if (ev.name === "withdrawn") out.push({ kind: "withdrawn", actor: d.signer, vault: d.vault, amount: big(d.amount), ts, signature });
+      }
+    });
+    return out.sort((a, b) => b.ts - a.ts);
   }
 
   // ---------------- events / history ----------------

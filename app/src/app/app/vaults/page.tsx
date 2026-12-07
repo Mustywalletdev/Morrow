@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ConnectGate, EmptyState, PageHeader } from "@/components/app/kit";
+import { EmptyState, PageHeader } from "@/components/app/kit";
+import { useProtocolStats } from "@/hooks/useLive";
 import { CreateVaultDialog, VaultCard, vaultHref } from "@/components/app/VaultViews";
 import { usd } from "@/lib/format";
 
@@ -37,7 +38,7 @@ export default function VaultsPage() {
       />
 
       {!wallet ? (
-        <ConnectGate />
+        <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet from the sidebar to see and create your own vaults.</p>
       ) : loading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
@@ -72,6 +73,8 @@ export default function VaultsPage() {
         </div>
       )}
 
+      <ExploreVaults />
+
       <Card className="mt-8 flex flex-col gap-4 p-6 md:flex-row md:items-center">
         <div className="flex-1">
           <div className="font-display text-lg">Open any vault</div>
@@ -94,5 +97,42 @@ export default function VaultsPage() {
         </form>
       </Card>
     </div>
+  );
+}
+
+function ExploreVaults() {
+  const { nowTs, morrow } = useMorrowContext();
+  const { stats, loading } = useProtocolStats(morrow);
+  const [all, setAll] = useState(false);
+  const list = [...(stats?.vaults ?? [])].sort((a, b) => (b.balance > a.balance ? 1 : b.balance < a.balance ? -1 : 0));
+  return (
+    <section className="mt-12">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-medium tracking-tight">Explore every vault</h2>
+          <p className="mt-1 text-sm text-white/45">
+            {stats ? `${stats.vaults.length} vaults on devnet holding ${usd(stats.totalInVaults)}, read live from the program.` : "Reading the program's vaults…"}
+          </p>
+        </div>
+        {list.length > 6 && (
+          <Button size="sm" variant="quiet" onClick={() => setAll(!all)}>
+            {all ? "Show fewer" : `Show all ${list.length}`}
+          </Button>
+        )}
+      </div>
+      {loading ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-64 rounded-[26px]" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {list.slice(0, all ? undefined : 6).map((v) => (
+            <VaultCard key={v.address.toBase58()} vault={v} nowTs={nowTs} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

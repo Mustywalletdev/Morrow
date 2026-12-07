@@ -77,27 +77,3 @@ export function EmptyState({ icon: Icon, title, body, action, className }: { ico
     </Card>
   );
 }
-
-export function ConnectGate() {
-  const { setVisible } = useWalletModal();
-  return (
-    <div className="relative overflow-hidden rounded-[32px] border border-line bg-surface-2 px-6 py-20 text-center">
-      <div className="pointer-events-none absolute inset-0 bg-dots-dark [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-      <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/20 blur-[80px]" />
-      <div className="relative">
-        <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-white text-ink shadow-xl">
-          <Wallet className="size-7" />
-        </span>
-        <h2 className="mt-6 font-display text-3xl font-medium tracking-tight md:text-4xl">Connect a wallet to begin</h2>
-        <p className="mx-auto mt-3 max-w-md text-sm text-white/50">
-          {CLUSTER === "devnet"
-            ? "Phantom, Solflare, Backpack or any Wallet Standard wallet. Switch it to Solana devnet: everything here uses test tokens."
-            : "Pick a demo wallet in the sidebar (Daniel, Maya or Grandma), or connect a browser wallet pointed at the local fork."}
-        </p>
-        <Button variant="primary" size="lg" className="mt-8" onClick={() => setVisible(true)}>
-          <Wallet /> Connect wallet
-        </Button>
-      </div>
-    </div>
-  );
-}

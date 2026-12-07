@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ConnectGate, EmptyState, PageHeader } from "@/components/app/kit";
+import { EmptyState, PageHeader } from "@/components/app/kit";
 import { PURPOSE } from "@/components/app/purpose";
 import TxStatus from "@/components/TxStatus";
 
@@ -41,7 +41,13 @@ export default function SplitsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedKey]);
 
-  if (!wallet) return <ConnectGate />;
+  if (!wallet)
+    return (
+      <div>
+        <PageHeader title="Splits" description="Choose what share of each new trading profit goes to each vault." />
+        <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-sm text-white/50 ring-1 ring-line">Connect a wallet from the sidebar to set your splits.</p>
+      </div>
+    );
   if (!config)
     return (
       <EmptyState
