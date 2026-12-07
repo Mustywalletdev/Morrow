@@ -42,6 +42,14 @@ const idl: Idl = JSON.parse(fs.readFileSync(path.join(ROOT, "target/idl/morrow.j
 export type TxResult = { ok: boolean; logs: string[]; events: { name: string; data: any }[] };
 
 export class TestEnv {
+  private static instance: TestEnv | null = null;
+  /** One SVM per test run: LiteSVM instances are large. Tests isolate state with fresh wallets. */
+  static shared(): TestEnv {
+    if (!TestEnv.instance) TestEnv.instance = new TestEnv();
+    TestEnv.instance.setTime(NOW);
+    return TestEnv.instance;
+  }
+
   svm: LiteSVM;
   program: Program;
   coder: BorshCoder;

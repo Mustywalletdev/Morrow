@@ -10,7 +10,7 @@ const tx = (env: TestEnv, signers: Keypair[], ...ixs: any[]) => env.send(ixs, si
 describe("MORROW program", () => {
   let env: TestEnv;
   beforeEach(() => {
-    env = new TestEnv();
+    env = TestEnv.shared();
   });
 
   // README: profit made before joining MORROW is never counted.

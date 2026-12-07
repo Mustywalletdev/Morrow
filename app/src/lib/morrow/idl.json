@@ -1,0 +1,1155 @@
+{
+  "address": "3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv",
+  "metadata": {
+    "name": "morrow",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "MORROW: purpose vaults funded from realized perp profit"
+  },
+  "instructions": [
+    {
+      "name": "init_user",
+      "docs": [
+        "Creates `UserConfig`; the high-water mark starts at the owner's current Velocity PnL."
+      ],
+      "discriminator": [
+        14,
+        51,
+        68,
+        159,
+        237,
+        78,
+        158,
+        102
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "user_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  115,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "Savings mint (dUSDT). Fixed for the life of the config."
+          ]
+        },
+        {
+          "name": "velocity_user",
+          "docs": [
+            "`read_settled_perp_pnl`: owner program, PDA, size, discriminator, authority, sub-account id."
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_vault",
+      "discriminator": [
+        29,
+        237,
+        247,
+        208,
+        193,
+        82,
+        54,
+        135
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "user_config"
+          ]
+        },
+        {
+          "name": "user_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  115,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              },
+              {
+                "kind": "account",
+                "path": "user_config.vault_count",
+                "account": "UserConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "user_config"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "purpose",
+          "type": {
+            "defined": {
+              "name": "VaultPurpose"
+            }
+          }
+        },
+        {
+          "name": "mode",
+          "type": {
+            "defined": {
+              "name": "WithdrawalMode"
+            }
+          }
+        },
+        {
+          "name": "beneficiary",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "unlock_ts",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "set_splits",
+      "docs": [
+        "remaining_accounts: one Vault per split, in order."
+      ],
+      "discriminator": [
+        175,
+        2,
+        86,
+        49,
+        225,
+        202,
+        232,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "user_config"
+          ]
+        },
+        {
+          "name": "user_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  115,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "splits",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "SplitInput"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "allocate",
+      "docs": [
+        "remaining_accounts: [vault, vault_token_account] per active split, in split order."
+      ],
+      "discriminator": [
+        64,
+        38,
+        189,
+        129,
+        24,
+        157,
+        82,
+        136
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "user_config"
+          ]
+        },
+        {
+          "name": "user_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  115,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "user_config"
+          ]
+        },
+        {
+          "name": "owner_token_account",
+          "docs": [
+            "Funds come from the owner's own token account. In the same transaction, Velocity's",
+            "settle + withdraw instructions run first and put the funds here."
+          ],
+          "writable": true
+        },
+        {
+          "name": "velocity_user",
+          "docs": [
+            "`read_settled_perp_pnl`: owner program, PDA, size, discriminator, authority, sub-account id."
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "max_total",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "deposit",
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "depositor",
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.owner",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.vault_id",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "depositor_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.owner",
+                "account": "Vault"
+              },
+              {
+                "kind": "account",
+                "path": "vault.vault_id",
+                "account": "Vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault_token_account",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "destination",
+          "docs": [
+            "Must be a token account of the vault's mint owned by the authorised signer."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "UserConfig",
+      "discriminator": [
+        58,
+        201,
+        49,
+        59,
+        232,
+        236,
+        180,
+        75
+      ]
+    },
+    {
+      "name": "Vault",
+      "discriminator": [
+        211,
+        8,
+        232,
+        43,
+        2,
+        152,
+        117,
+        119
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Allocated",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "cumulative_pnl",
+            "type": "i64"
+          },
+          {
+            "name": "new_hwm",
+            "type": "i64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "AllocationSummary",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "eligible",
+            "type": "u64"
+          },
+          {
+            "name": "total",
+            "type": "u64"
+          },
+          {
+            "name": "capped",
+            "type": "bool"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Deposited",
+      "type": {
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "depositor",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Split",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault_id",
+            "type": "u16"
+          },
+          {
+            "name": "bps",
+            "type": "u16"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SplitInput",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault_id",
+            "type": "u16"
+          },
+          {
+            "name": "bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SplitsUpdated",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "splits",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "SplitInput"
+                }
+              }
+            }
+          },
+          {
+            "name": "total_bps",
+            "type": "u16"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "UserConfig",
+      "docs": [
+        "PDA `[\"user\", owner]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "docs": [
+              "Savings mint (dUSDT), fixed at init."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "high_water_mark",
+            "docs": [
+              "Cumulative realized net PnL already accounted for, in mint base units."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_allocated",
+            "docs": [
+              "Lifetime amount allocated from trading."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "vault_count",
+            "docs": [
+              "Next vault_id; increments on create_vault."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "splits",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Split"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UserInitialized",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "high_water_mark",
+            "type": "i64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "Vault",
+      "docs": [
+        "PDA `[\"vault\", owner, vault_id.to_le_bytes()]`.",
+        "`mode`, `beneficiary`, `unlock_ts` and `mint` are immutable: no instruction writes them after create_vault."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_id",
+            "type": "u16"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "purpose",
+            "type": {
+              "defined": {
+                "name": "VaultPurpose"
+              }
+            }
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "WithdrawalMode"
+              }
+            }
+          },
+          {
+            "name": "beneficiary",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "unlock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_account",
+            "docs": [
+              "PDA token account `[\"vault_token\", vault]`, authority = this Vault PDA."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "total_from_trading",
+            "type": "u64"
+          },
+          {
+            "name": "total_deposited",
+            "type": "u64"
+          },
+          {
+            "name": "total_withdrawn",
+            "type": "u64"
+          },
+          {
+            "name": "contribution_count",
+            "type": "u32"
+          },
+          {
+            "name": "created_ts",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultCreated",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_id",
+            "type": "u16"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "purpose",
+            "type": {
+              "defined": {
+                "name": "VaultPurpose"
+              }
+            }
+          },
+          {
+            "name": "mode",
+            "type": {
+              "defined": {
+                "name": "WithdrawalMode"
+              }
+            }
+          },
+          {
+            "name": "beneficiary",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "unlock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "VaultPurpose",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Child"
+          },
+          {
+            "name": "Home"
+          },
+          {
+            "name": "Retirement"
+          },
+          {
+            "name": "Giving"
+          },
+          {
+            "name": "Savings"
+          },
+          {
+            "name": "Other"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WithdrawalMode",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Flexible"
+          },
+          {
+            "name": "TimeLocked"
+          },
+          {
+            "name": "Beneficiary"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Withdrawn",
+      "type": {
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "signer",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        146,
+        11,
+        194,
+        76,
+        4,
+        220,
+        226,
+        43
+      ],
+      "name": "Allocated"
+    },
+    {
+      "discriminator": [
+        125,
+        136,
+        216,
+        212,
+        179,
+        233,
+        235,
+        11
+      ],
+      "name": "AllocationSummary"
+    },
+    {
+      "discriminator": [
+        111,
+        141,
+        26,
+        45,
+        161,
+        35,
+        100,
+        57
+      ],
+      "name": "Deposited"
+    },
+    {
+      "discriminator": [
+        181,
+        228,
+        154,
+        74,
+        236,
+        54,
+        107,
+        24
+      ],
+      "name": "SplitsUpdated"
+    },
+    {
+      "discriminator": [
+        66,
+        195,
+        5,
+        223,
+        42,
+        84,
+        135,
+        60
+      ],
+      "name": "UserInitialized"
+    },
+    {
+      "discriminator": [
+        117,
+        25,
+        120,
+        254,
+        75,
+        236,
+        78,
+        115
+      ],
+      "name": "VaultCreated"
+    },
+    {
+      "discriminator": [
+        20,
+        89,
+        223,
+        198,
+        194,
+        124,
+        219,
+        13
+      ],
+      "name": "Withdrawn"
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NameTooLong",
+      "msg": "Vault name is empty or longer than 32 bytes"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidBeneficiaryConfig",
+      "msg": "Beneficiary must be set if and only if the vault mode is Beneficiary"
+    },
+    {
+      "code": 6002,
+      "name": "UnlockInPast",
+      "msg": "Unlock time must be in the future"
+    },
+    {
+      "code": 6003,
+      "name": "SplitsExceed100Percent",
+      "msg": "Splits add up to more than 100%"
+    },
+    {
+      "code": 6004,
+      "name": "TooManySplits",
+      "msg": "Too many splits"
+    },
+    {
+      "code": 6005,
+      "name": "DuplicateSplit",
+      "msg": "The same vault appears twice in the splits"
+    },
+    {
+      "code": 6006,
+      "name": "UnknownVault",
+      "msg": "Vault does not exist for this owner"
+    },
+    {
+      "code": 6007,
+      "name": "MintMismatch",
+      "msg": "Token mint does not match the savings mint"
+    },
+    {
+      "code": 6008,
+      "name": "NothingToAllocate",
+      "msg": "No realized profit above the high-water mark to allocate"
+    },
+    {
+      "code": 6009,
+      "name": "VaultLocked",
+      "msg": "Vault is locked"
+    },
+    {
+      "code": 6010,
+      "name": "Unauthorized",
+      "msg": "Signer is not allowed to do this"
+    },
+    {
+      "code": 6011,
+      "name": "InvalidDestination",
+      "msg": "Destination token account must belong to the signer"
+    },
+    {
+      "code": 6012,
+      "name": "InsufficientVaultBalance",
+      "msg": "Vault balance is too low"
+    },
+    {
+      "code": 6013,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6014,
+      "name": "VaultAccountMismatch",
+      "msg": "Vault account does not match the expected PDA, owner or mint"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidLockConfig",
+      "msg": "Flexible vaults must have unlock_ts = 0"
+    },
+    {
+      "code": 6016,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6017,
+      "name": "InvalidVelocityAccount",
+      "msg": "Velocity user account is not valid for this owner"
+    }
+  ]
+}
