@@ -60,15 +60,18 @@ function Detail({ address }: { address: string }) {
   const [wdAmt, setWdAmt] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
 
+  // Balance after each event, plus a point for now so the last step reaches the present.
   const series = useMemo(() => {
     let bal = 0;
-    return [...history]
+    const pts = [...history]
       .sort((a, b) => a.ts - b.ts)
       .map((h) => {
         bal += (KIND[h.kind].sign * Number(h.amount)) / 1e6;
-        return { ts: h.ts, label: fmtDate(h.ts), balance: Math.round(bal * 100) / 100 };
+        return { ts: h.ts, balance: Math.round(bal * 100) / 100 };
       });
-  }, [history]);
+    if (pts.length) pts.push({ ts: Math.max(nowTs, pts[pts.length - 1].ts + 1), balance: pts[pts.length - 1].balance });
+    return pts;
+  }, [history, nowTs]);
 
   if (loading) return <Skeleton className="h-[480px] rounded-[28px]" />;
   if (!vault) return <EmptyState icon={LockKeyhole} title="No MORROW vault here" body={`Nothing found at ${shortKey(address)} on this network.`} action={<BackButton />} />;
@@ -136,7 +139,10 @@ function Detail({ address }: { address: string }) {
             <div className="font-display text-6xl font-medium tracking-[-0.04em] font-feature-tnum">{usd(vault.balance)}</div>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/45">
               <span>
-                {usd(vault.totalFromTrading)} from trading · {vault.contributionCount} save{vault.contributionCount === 1 ? "" : "s"}
+                {usd(vault.totalFromTrading)} from trading
+              </span>
+              <span>
+                {vault.contributionCount} contribution{vault.contributionCount === 1 ? "" : "s"}
               </span>
               <span>{usd(vault.totalDeposited)} deposited</span>
               <span>{usd(vault.totalWithdrawn)} withdrawn</span>
@@ -152,12 +158,13 @@ function Detail({ address }: { address: string }) {
                       <stop offset="1" stopColor="#e2f163" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="label" hide />
+                  <XAxis dataKey="ts" type="number" scale="time" domain={["dataMin", "dataMax"]} hide />
                   <YAxis hide domain={[0, "auto"]} />
                   <Tooltip
                     cursor={{ stroke: "rgb(255 255 255 / 0.2)" }}
                     contentStyle={{ background: "#0e0e10", border: "1px solid rgb(255 255 255 / 0.1)", borderRadius: 12, fontSize: 12 }}
                     labelStyle={{ color: "rgb(255 255 255 / 0.5)" }}
+                    labelFormatter={(ts) => fmtDateTime(Number(ts))}
                     formatter={(v) => [`$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2 })}`, "Balance"]}
                   />
                   <Area type="stepAfter" dataKey="balance" stroke="#e2f163" strokeWidth={2} fill="url(#vb)" />

@@ -1,0 +1,11 @@
+// Same site as wrangler.jsonc, but the files are embedded in the Worker script (see scripts/build-edge-worker.mjs).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "morrow",
+  "main": ".edge/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "find_additional_modules": false,
+  "rules": [{ "type": "Data", "globs": ["**/out/**", "../out/**"], "fallthrough": false }]
+}

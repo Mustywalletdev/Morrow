@@ -21,6 +21,18 @@ const SUB_ACCOUNT = 0;
 const VELOCITY_DEVNET_FAUCET = new PublicKey("V4v1mQiAdLz4qwckEb45WqHYceYizoib39cDBHSWfaB");
 const LAZER_DISC = Buffer.from([159, 7, 161, 249, 34, 81, 121, 133]);
 
+/**
+ * Publish time (ms) of a Velocity market's Pyth Lazer oracle account: discriminator, i64 price,
+ * u64 publish time in microseconds. Needs no wallet. Null if the account isn't a Lazer oracle.
+ */
+export async function velocityOraclePublishedAt(connection: Connection, market: string, env: sdk.VelocityEnv = "devnet"): Promise<number | null> {
+  const m = sdk.configs[env].PERP_MARKETS.find((x) => x.symbol === market);
+  if (!m) return null;
+  const info = await connection.getAccountInfo(m.oracle);
+  if (!info || info.data.length < 24 || !Buffer.from(info.data.subarray(0, 8)).equals(LAZER_DISC)) return null;
+  return Number(Buffer.from(info.data).readBigUInt64LE(16) / 1000n);
+}
+
 export interface VelocityVenueOptions {
   env?: sdk.VelocityEnv;
   /** Authorities whose resting orders are offered as makers to taker orders (e.g. the localnet house maker). */
@@ -274,13 +286,8 @@ export class VelocityVenue implements PerpsVenue {
     return [createAta, mintTo];
   }
 
-  /** Publish time of a Pyth Lazer oracle account (discriminator, i64 price, u64 publish time in us). */
   async oraclePublishedAt(market: string): Promise<number | null> {
-    const m = this.cfg.PERP_MARKETS.find((x) => x.symbol === market);
-    if (!m) return null;
-    const info = await this.connection.getAccountInfo(m.oracle);
-    if (!info || info.data.length < 24 || !Buffer.from(info.data.subarray(0, 8)).equals(LAZER_DISC)) return null;
-    return Number(Buffer.from(info.data).readBigUInt64LE(16) / 1000n);
+    return velocityOraclePublishedAt(this.connection, market, this.env);
   }
 
   async unsubscribe(): Promise<void> {

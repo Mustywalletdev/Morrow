@@ -17,7 +17,8 @@
     "demo:e2e": "tsx scripts/demo-e2e.ts",
     "build:devnet": "NEXT_PUBLIC_CLUSTER=devnet next build",
     "preview": "npm run build:devnet && wrangler dev --port 8787",
-    "deploy": "npm run build:devnet && wrangler deploy"
+    "deploy": "npm run build:devnet && wrangler deploy",
+    "deploy:embedded": "npm run build:devnet && node scripts/build-edge-worker.mjs && wrangler deploy -c wrangler.embedded.jsonc"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
