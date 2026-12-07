@@ -79,7 +79,13 @@ jobs:
 
       - name: Build
         working-directory: program
-        run: anchor build
+        # Devnet's loader rejects SBPF v0 executables ("sbpf_version ... not enabled"); Velocity's
+        # own devnet binary is SBPF v3, so build for v3.
+        run: anchor build -- --arch v3
+
+      - name: Check SBPF version (expect e_machine 247, e_flags 3)
+        working-directory: program
+        run: python3 -c "import struct;d=open('target/deploy/morrow.so','rb').read(64);m,f=struct.unpack('<H',d[18:20])[0],struct.unpack('<I',d[48:52])[0];print('e_machine',m,'e_flags',f);assert (m,f)==(247,3)"
 
       - name: Program size
         working-directory: program
