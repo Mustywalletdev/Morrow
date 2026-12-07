@@ -1,0 +1,218 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, Coins, Droplets, Gauge, PiggyBank, Plus, Sparkles, TrendingUp, Vault as VaultIcon } from "lucide-react";
+import { useMorrowContext } from "@/hooks/MorrowContext";
+import { useAllocationPreview, useMorrowUser, useVaults } from "@/hooks/useMorrow";
+import { usePerps } from "@/hooks/usePerps";
+import { useFaucet } from "@/hooks/useFaucet";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ConnectGate, PageHeader, Stat } from "@/components/app/kit";
+import { VaultRow } from "@/components/app/VaultViews";
+import AllocationPrompt from "@/components/AllocationPrompt";
+import TxStatus from "@/components/TxStatus";
+import { CLUSTER } from "@/lib/config";
+import { usd } from "@/lib/format";
+import { SITE } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+export default function Overview() {
+  const { wallet } = useMorrowContext();
+  if (!wallet) return <ConnectGate />;
+  return <Dashboard />;
+}
+
+function Dashboard() {
+  const { venue, venueError } = useMorrowContext();
+  const { config, loading, onboard, tx, busy } = useMorrowUser();
+  const { vaults } = useVaults();
+  const { snapshot } = usePerps();
+  const { preview } = useAllocationPreview();
+  const faucet = useFaucet();
+  const [promptHidden, setPromptHidden] = useState(false);
+
+  const vaultTotal = vaults.reduce((a, v) => a + v.balance, 0n);
+  const hasSol = (snapshot?.solBalance ?? 0) >= 0.02;
+  const hasDusdt = (snapshot?.walletQuote ?? 0n) > 0n || (snapshot?.collateral ?? 0n) > 0n;
+
+  const steps = [
+    {
+      done: hasSol,
+      title: "Get devnet SOL for fees",
+      body: snapshot ? `${snapshot.solBalance.toFixed(3)} SOL in this wallet` : "Checking balance…",
+      action: (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="subtle" onClick={faucet.airdropSol} disabled={faucet.sol.state === "pending"}>
+            <Droplets /> {CLUSTER === "localnet" ? "Fund wallet" : "Airdrop 1 SOL"}
+          </Button>
+          {CLUSTER === "devnet" && (
+            <Button size="sm" variant="quiet" asChild>
+              <a href={SITE.solFaucet} target="_blank" rel="noreferrer">
+                faucet.solana.com <ArrowUpRight />
+              </a>
+            </Button>
+          )}
+        </div>
+      ),
+    },
+    {
+      done: hasDusdt,
+      title: "Get test dollars (dUSDT)",
+      body: snapshot ? `${usd(snapshot.walletQuote)} in wallet · ${usd(snapshot.collateral)} on Velocity` : "Checking balance…",
+      action: faucet.canMintDusdt ? (
+        <Button size="sm" variant="subtle" onClick={faucet.mintDusdt} disabled={faucet.dusdtBusy || !venue || !hasSol}>
+          <Coins /> Get 1,000 dUSDT
+        </Button>
+      ) : null,
+    },
+    {
+      done: !!config,
+      title: "Activate MORROW",
+      body: config
+        ? `High-water mark ${usd(config.highWaterMark)}`
+        : "Records your current Velocity realized PnL as your starting point, and creates your Velocity account if you don't have one.",
+      action: !config ? (
+        <Button size="sm" variant="primary" disabled={!venue || busy || loading || !hasSol} onClick={onboard}>
+          Activate
+        </Button>
+      ) : null,
+    },
+    {
+      done: (config?.vaultCount ?? 0) > 0,
+      title: "Create a purpose vault",
+      body: "Child, home, savings… each with its own withdrawal rule.",
+      action: config ? (
+        <Button size="sm" variant="subtle" asChild>
+          <Link href="/app/vaults">
+            <Plus /> New vault
+          </Link>
+        </Button>
+      ) : null,
+    },
+    {
+      done: (config?.splits.length ?? 0) > 0,
+      title: "Choose your splits",
+      body: config?.splits.length ? `${(config.splits.reduce((a, s) => a + s.bps, 0) / 100).toFixed(2)}% of each new profit is saved` : "What share of each win goes to each vault.",
+      action: (config?.vaultCount ?? 0) > 0 ? (
+        <Button size="sm" variant="subtle" asChild>
+          <Link href="/app/settings">Set splits</Link>
+        </Button>
+      ) : null,
+    },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={config ? "Welcome back" : "Let's get you set up"}
+        description={config ? "Your savings, your trading account and anything waiting to be saved." : "Five quick steps on devnet. Everything uses test tokens."}
+        actions={
+          <Button variant="primary" asChild>
+            <Link href="/app/trade">
+              Trade <ArrowRight />
+            </Link>
+          </Button>
+        }
+      />
+
+      {venueError && <div className="rounded-2xl bg-loss/[0.08] p-4 text-sm text-loss ring-1 ring-loss/20">Velocity: {venueError}</div>}
+
+      {!promptHidden && config && <AllocationPrompt onSkip={() => setPromptHidden(true)} />}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="In your vaults" value={usd(vaultTotal)} icon={VaultIcon} hint={`${vaults.length} vault${vaults.length === 1 ? "" : "s"}`} loading={loading} />
+        <Stat label="Saved from trading" value={config ? usd(config.totalAllocated) : "–"} icon={PiggyBank} tone="lime" hint="All-time, via one-tap saves" loading={loading} />
+        <Stat
+          label="Realized PnL"
+          value={snapshot ? usd(snapshot.realizedPnl) : "–"}
+          icon={TrendingUp}
+          tone={snapshot && snapshot.realizedPnl < 0n ? "loss" : snapshot && snapshot.realizedPnl > 0n ? "gain" : undefined}
+          hint="Cumulative, on Velocity"
+          loading={!snapshot}
+        />
+        <Stat
+          label="Ready to save"
+          value={preview ? usd(preview.plan.eligible) : "–"}
+          icon={Gauge}
+          hint={config ? `Above high-water mark ${usd(config.highWaterMark)}` : "Activate MORROW first"}
+          loading={!!config && !preview}
+        />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1.15fr_1fr]">
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Getting started</CardTitle>
+              <div className="mt-1 font-display text-xl">
+                {doneCount} of {steps.length} done
+              </div>
+            </div>
+            <div className="mt-1 h-1.5 w-28 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <ol className="space-y-2">
+              {steps.map((s, i) => (
+                <li key={s.title} className={cn("flex gap-4 rounded-2xl p-3.5 ring-1", s.done ? "bg-transparent ring-line" : "bg-white/[0.025] ring-white/[0.07]")}>
+                  <span
+                    className={cn(
+                      "grid size-7 shrink-0 place-items-center rounded-full text-xs font-medium",
+                      s.done ? "bg-lime text-ink" : "bg-white/[0.06] text-white/60 ring-1 ring-line",
+                    )}
+                  >
+                    {s.done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className={cn("text-sm font-medium", s.done && "text-white/60")}>{s.title}</div>
+                    <div className="mt-0.5 text-xs text-white/45">{s.body}</div>
+                    {!s.done && s.action && <div className="mt-3">{s.action}</div>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {faucet.sol.message && (
+              <p className={cn("mt-3 text-xs", faucet.sol.state === "failed" ? "text-loss" : "text-gain")}>{faucet.sol.message}</p>
+            )}
+            <TxStatus status={faucet.dusdtTx} />
+            <TxStatus status={tx} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Your vaults</CardTitle>
+              <div className="mt-1 font-display text-xl">{usd(vaultTotal)}</div>
+            </div>
+            <Button size="sm" variant="quiet" asChild>
+              <Link href="/app/vaults">
+                All vaults <ArrowRight />
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {vaults.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-white/10 px-4 py-10 text-center text-sm text-white/45">
+                <Sparkles className="mx-auto mb-3 size-5 text-white/30" />
+                No vaults yet.
+              </div>
+            ) : (
+              vaults.slice(0, 5).map((v) => <VaultRow key={v.vaultId} vault={v} splitBps={config?.splits.find((s) => s.vaultId === v.vaultId)?.bps} />)
+            )}
+            {config && config.splits.length > 0 && (
+              <div className="flex items-center justify-between pt-2 text-xs text-white/45">
+                <span>Each new profit</span>
+                <Badge variant="lime">{(config.splits.reduce((a, s) => a + s.bps, 0) / 100).toFixed(2)}% saved</Badge>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -1,18 +1,96 @@
 @import "tailwindcss";
 
-/* Deliberately minimal: UI design is out of scope. */
-input,
-select,
-textarea {
-  border: 1px solid #999;
-  padding: 2px 4px;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #f5f5f3;
+  --color-ink: #0b0b0c;
+  --color-lime: #e2f163;
+  --color-lime-soft: #f2f8c4;
+  --color-gain: #3ddc84;
+  --color-loss: #ff5c5c;
+
+  --color-surface: #0e0e10;
+  --color-surface-2: #151518;
+  --color-surface-3: #1d1d21;
+  --color-line: rgb(255 255 255 / 0.08);
+
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.5rem;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--tw-rotate, 0)); }
+    50% { transform: translateY(-12px) rotate(var(--tw-rotate, 0)); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 }
-button:disabled {
-  opacity: 0.5;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-sans;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
 }
-table td,
-table th {
-  border: 1px solid #ccc;
-  padding: 2px 6px;
-  text-align: left;
+
+@utility font-feature-tnum {
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+/* Faint grid and dot backgrounds used across the landing page. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+@utility bg-dots {
+  background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+@utility bg-dots-dark {
+  background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Wallet adapter modal, restyled to match. */
+.wallet-adapter-modal-wrapper {
+  background: #111113 !important;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1.5rem !important;
+  font-family: var(--font-sans) !important;
+}
+.wallet-adapter-modal-title {
+  font-family: var(--font-display) !important;
+  font-weight: 500 !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  font-family: var(--font-sans) !important;
+  border-radius: 0.875rem !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background: #1d1d21 !important;
 }

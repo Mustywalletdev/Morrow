@@ -4,7 +4,7 @@ import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
 import { RPC_URL } from "@/lib/config";
 import { MorrowProvider } from "@/hooks/MorrowContext";
-import "@solana/wallet-adapter-react-ui/styles.css";
+import "@/styles/wallet-adapter.css";
 
 export default function Providers({ children }: { children: ReactNode }) {
   // Wallet Standard wallets (Phantom, Solflare, Backpack...) register themselves; no list needed.

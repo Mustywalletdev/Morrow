@@ -1,0 +1,14 @@
+// Cloudflare Workers static assets: the Next.js static export in ./out, served from Cloudflare's edge.
+// No server code runs: the app talks to Solana devnet RPC directly from the browser.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "morrow",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}

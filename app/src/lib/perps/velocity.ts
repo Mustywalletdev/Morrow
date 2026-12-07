@@ -18,6 +18,8 @@ const big = (b: BNType | number) => BigInt(b.toString());
 const toBN = (b: bigint) => new BN(b.toString());
 const QUOTE_SPOT_INDEX = 0;
 const SUB_ACCOUNT = 0;
+const VELOCITY_DEVNET_FAUCET = new PublicKey("V4v1mQiAdLz4qwckEb45WqHYceYizoib39cDBHSWfaB");
+const LAZER_DISC = Buffer.from([159, 7, 161, 249, 34, 81, 121, 133]);
 
 export interface VelocityVenueOptions {
   env?: sdk.VelocityEnv;
@@ -262,6 +264,23 @@ export class VelocityVenue implements PerpsVenue {
     } catch {
       return null;
     }
+  }
+
+  /** Velocity devnet's permissionless dUSDT faucet (createAssociatedTokenAccountAndMintToInstructions). */
+  async faucetIxs(amount: bigint): Promise<TransactionInstruction[]> {
+    if (this.env !== "devnet") throw new Error("The dUSDT faucet exists on devnet only");
+    const faucet = new sdk.TokenFaucet(this.connection, this.wallet as unknown as sdk.IWallet, VELOCITY_DEVNET_FAUCET, this.quoteMint());
+    const [, createAta, mintTo] = await faucet.createAssociatedTokenAccountAndMintToInstructions(this.wallet.publicKey, toBN(amount));
+    return [createAta, mintTo];
+  }
+
+  /** Publish time of a Pyth Lazer oracle account (discriminator, i64 price, u64 publish time in us). */
+  async oraclePublishedAt(market: string): Promise<number | null> {
+    const m = this.cfg.PERP_MARKETS.find((x) => x.symbol === market);
+    if (!m) return null;
+    const info = await this.connection.getAccountInfo(m.oracle);
+    if (!info || info.data.length < 24 || !Buffer.from(info.data.subarray(0, 8)).equals(LAZER_DISC)) return null;
+    return Number(Buffer.from(info.data).readBigUInt64LE(16) / 1000n);
   }
 
   async unsubscribe(): Promise<void> {

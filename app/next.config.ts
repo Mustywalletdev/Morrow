@@ -6,6 +6,9 @@ const empty = "./src/lib/empty-module.js";
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Fully static site (the app runs in the browser against Solana RPC), served by Cloudflare Workers static assets.
+  output: "export",
+  images: { unoptimized: true },
   turbopack: {
     resolveAlias: {
       // The SDK's browser build stubs out AnchorProvider/Program, so `VelocityClient` throws on

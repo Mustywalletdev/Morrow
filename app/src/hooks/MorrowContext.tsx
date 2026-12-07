@@ -95,7 +95,7 @@ export function MorrowProvider({ children }: { children: ReactNode }) {
     setVenueError(null);
     if (!wallet || (CLUSTER === "localnet" && !makerKey)) return;
     let cancelled = false;
-    const v = new VelocityVenue({ env: VELOCITY_ENV, makerAuthorities: makerKey ? [new PublicKey(makerKey)] : [], pollMs: 2000 });
+    const v = new VelocityVenue({ env: VELOCITY_ENV, makerAuthorities: makerKey ? [new PublicKey(makerKey)] : [], pollMs: CLUSTER === "localnet" ? 2000 : 5000 });
     v.init(wallet, connection)
       .then(() => !cancelled && setVenue(v))
       .catch((e) => !cancelled && setVenueError((e as Error).message));

@@ -59,4 +59,8 @@ export interface PerpsVenue {
   markets(): Market[];
   /** Oracle price in USD for display. */
   markPrice(market: string): number | null;
+  /** Test-token faucet for the quote asset, where the venue has one (Velocity devnet). */
+  faucetIxs?(amount: bigint): Promise<TransactionInstruction[]>;
+  /** When the market's oracle was last published (ms since epoch), if the venue can tell. */
+  oraclePublishedAt?(market: string): Promise<number | null>;
 }

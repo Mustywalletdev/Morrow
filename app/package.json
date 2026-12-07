@@ -14,10 +14,16 @@
     "fund": "tsx scripts/localnet/cli.ts fund",
     "warp": "tsx scripts/localnet/cli.ts warp",
     "localnet:info": "tsx scripts/localnet/cli.ts info",
-    "demo:e2e": "tsx scripts/demo-e2e.ts"
+    "demo:e2e": "tsx scripts/demo-e2e.ts",
+    "build:devnet": "NEXT_PUBLIC_CLUSTER=devnet next build",
+    "preview": "npm run build:devnet && wrangler dev --port 8787",
+    "deploy": "npm run build:devnet && wrangler deploy"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
     "@solana/spl-token": "^0.4.13",
     "@solana/wallet-adapter-base": "^0.9.28",
     "@solana/wallet-adapter-react": "^0.15.40",
@@ -27,9 +33,18 @@
     "@velocity-exchange/sdk": "^0.27.0",
     "bn.js": "^5.2.5",
     "buffer": "^6.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cobe": "^2.1.0",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
     "next": "^16.5.0",
+    "radix-ui": "^1.8.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -44,6 +59,7 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
+    "wrangler": "^4.171.1",
     "ws": "^8.23.1"
   }
 }
