@@ -80,8 +80,11 @@ jobs:
       - name: Build
         working-directory: program
         # Devnet's loader rejects SBPF v0 executables ("sbpf_version ... not enabled"); Velocity's
-        # own devnet binary is SBPF v3, so build for v3.
-        run: anchor build -- --arch v3
+        # own devnet binary is SBPF v3. `anchor build` makes the IDL and types (it would also pass
+        # `--arch` to its IDL `cargo test`, which rejects it), then cargo-build-sbf rebuilds for v3.
+        run: |
+          anchor build
+          cargo build-sbf --manifest-path programs/morrow/Cargo.toml --sbf-out-dir target/deploy --arch v3
 
       - name: Check SBPF version (expect e_machine 247, e_flags 3)
         working-directory: program
