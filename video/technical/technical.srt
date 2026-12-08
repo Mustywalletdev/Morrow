@@ -1,0 +1,208 @@
+1
+00:00:00,300 --> 00:00:02,841
+This is the MORROW repository.
+
+2
+00:00:03,200 --> 00:00:05,270
+The Anchor program lives in program,
+
+3
+00:00:05,320 --> 00:00:09,099
+and the web app and its
+Cloudflare Worker live in app.
+
+4
+00:00:10,199 --> 00:00:15,800
+Confirm runs this hook. It refreshes the
+preview, then builds one transaction.
+
+5
+00:00:16,700 --> 00:00:21,232
+buildAllocationTx orders it: the
+compute budget, Velocity's steps,
+
+6
+00:00:21,282 --> 00:00:26,256
+then MORROW's allocate, capped
+at exactly the amount withdrawn.
+
+7
+00:00:27,156 --> 00:00:31,250
+Velocity's steps update the AMM,
+settle the closed position's profit,
+
+8
+00:00:31,300 --> 00:00:34,722
+and withdraw to the
+trader's own token account.
+
+9
+00:00:35,622 --> 00:00:37,929
+On-chain, allocate reads that profit,
+
+10
+00:00:37,979 --> 00:00:41,446
+plans the split, and
+transfers to each vault.
+
+11
+00:00:42,346 --> 00:00:46,115
+Decision one: never trust the
+app for the profit number.
+
+12
+00:00:46,165 --> 00:00:49,321
+read_settled_perp_pnl
+checks the owner program,
+
+13
+00:00:49,371 --> 00:00:52,972
+the address, the size
+and the discriminator,
+
+14
+00:00:53,372 --> 00:00:57,508
+then the authority, before it reads
+eight bytes at a fixed offset.
+
+15
+00:00:57,558 --> 00:00:59,474
+If Velocity changes its layout,
+
+16
+00:00:59,524 --> 00:01:00,616
+this fails closed.
+
+17
+00:01:00,666 --> 00:01:05,516
+An amount passed in as an argument
+could be invented by any client.
+
+18
+00:01:06,416 --> 00:01:10,976
+Decision two: compose, don't call.
+MORROW never calls into Velocity.
+
+19
+00:01:11,026 --> 00:01:17,117
+allocate transfers from the owner's own
+token account, which the owner signs for.
+
+20
+00:01:18,017 --> 00:01:21,656
+The client puts Velocity's settle
+and withdraw just before it,
+
+21
+00:01:21,706 --> 00:01:24,988
+with maxTotal equal to the
+withdrawal. Everything lands,
+
+22
+00:01:25,038 --> 00:01:25,940
+or nothing does.
+
+23
+00:01:25,990 --> 00:01:28,320
+Two transactions would leave a gap where
+
+24
+00:01:28,370 --> 00:01:31,529
+funds have left Velocity
+but are not saved.
+
+25
+00:01:32,429 --> 00:01:36,396
+Decision three: a high-water
+mark, not per-trade bookkeeping.
+
+26
+00:01:36,446 --> 00:01:39,688
+plan_allocation offers
+only profit above the mark,
+
+27
+00:01:39,738 --> 00:01:44,025
+rounds every amount down, and
+scales them under the cap.
+
+28
+00:01:44,925 --> 00:01:48,609
+Then allocate moves the mark,
+so a loss is never saved,
+
+29
+00:01:48,659 --> 00:01:52,043
+and the same profit can't be saved twice.
+
+30
+00:01:52,943 --> 00:01:55,821
+The TypeScript copy runs
+against the same fixtures,
+
+31
+00:01:55,871 --> 00:01:58,767
+so the preview always matches the chain.
+
+32
+00:01:59,668 --> 00:02:03,653
+The hardest problem: Velocity's
+devnet oracles stopped updating,
+
+33
+00:02:03,703 --> 00:02:07,707
+so every order and withdrawal
+failed its margin check.
+
+34
+00:02:08,606 --> 00:02:12,048
+The fix uses Velocity's own
+permissionless instruction.
+
+35
+00:02:12,098 --> 00:02:15,873
+The Worker fetches a signed
+Pyth Pro price update,
+
+36
+00:02:16,774 --> 00:02:20,310
+and the client posts it,
+after its ed25519 check,
+
+37
+00:02:20,360 --> 00:02:23,668
+at the front of the same transaction.
+
+38
+00:02:24,568 --> 00:02:29,057
+If that would push the transaction
+past Solana's 1,232-byte limit,
+
+39
+00:02:29,107 --> 00:02:31,288
+it is built without it.
+
+40
+00:02:31,588 --> 00:02:35,751
+The program suite runs the
+compiled program in LiteSVM.
+
+41
+00:02:35,801 --> 00:02:41,004
+Thirty tests: every scenario in
+the spec, plus the shared fixtures.
+
+42
+00:02:43,565 --> 00:02:47,847
+The app suite checks the
+TypeScript side: fourteen tests.
+
+43
+00:02:49,247 --> 00:02:52,469
+Next: automatic saving
+after each winning close,
+
+44
+00:02:52,519 --> 00:02:56,664
+and a second venue behind
+this same perps interface.
