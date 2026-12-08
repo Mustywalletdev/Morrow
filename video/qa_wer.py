@@ -24,14 +24,24 @@ def words(n: int) -> str:
     return words(n // 1000) + " thousand" + ("" if n % 1000 == 0 else " " + words(n % 1000))
 
 
+def idents(s: str) -> str:
+    # code identifiers are read as words: buildAllocationTx -> build allocation tx, read_settled_perp_pnl ->
+    # read settled perp pnl. Only tokens that start lower-case or hold "_"; names like TypeScript stay whole.
+    def split(m):
+        return re.sub(r"([a-z])([A-Z])", r"\1 \2", m.group()).replace("_", " ")
+    return re.sub(r"\b(?:[a-z]+[A-Z]\w*|\w+_\w+)", split, s)
+
+
 def norm(s: str) -> str:
     s = s.lower().replace("’", "'").replace("-", " ")
     s = re.sub(r"(\d),(\d)", r"\1\2", s)
     s = re.sub(r"\$(\d+)(?:\.\d+)?", r"\1 dollars", s)
     s = re.sub(r"(\d+)\s*%", r"\1 percent", s)
     s = re.sub(r"\d+", lambda m: words(int(m.group())), s)
-    s = re.sub(r"[^a-z' ]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"[^a-z ]+", " ", s.replace("'", ""))  # apostrophes dropped, as in standard WER normalization
+    s = re.sub(r"\s+", " ", s).strip()
+    # letters spoken one by one are one token: "a m m" -> "amm", "t x" -> "tx"
+    return re.sub(r"\b[a-z](?: [a-z]\b)+", lambda m: m.group().replace(" ", ""), s)
 
 
 video, srt = sys.argv[1], sys.argv[2]
@@ -40,7 +50,7 @@ pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-ac", "1", "-ar", "
 model = WhisperModel("small.en", device="cpu", compute_type="int8")
 segs, _ = model.transcribe(np.frombuffer(pcm, np.float32), language="en", initial_prompt="MORROW, Velocity, Pyth, Solana, devnet, Mustywalletdev, LiteSVM, ed25519")
 hyp_text = " ".join(s.text for s in segs)
-ref, hyp = norm(ref_text), norm(hyp_text)
+ref, hyp = norm(idents(ref_text)), norm(idents(hyp_text))
 out = jiwer.process_words(ref, hyp)
 print(f"WER {out.wer * 100:.2f}%  ({out.substitutions} sub, {out.deletions} del, {out.insertions} ins, {len(ref.split())} words)")
 for a in out.alignments[0]:
