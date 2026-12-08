@@ -20,3 +20,10 @@ app/.localnet/
 .wrangler/
 .edge/
 .dev.vars
+
+# Raw recordings and build files for the videos (the final MP4s are committed)
+video/*/raw/
+video/*/clips/
+video/*/work/
+video/remotion/node_modules/
+video/remotion/out/

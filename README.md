@@ -1,80 +1,167 @@
-# MORROW
+<p align="center">
+  <img src="docs/assets/banner.png" alt="MORROW: turn winning trades into tomorrow" width="100%">
+</p>
 
-**Turn winning trades into savings for the people you love.**
+<h1 align="center">MORROW</h1>
 
-**Live on Solana devnet:** https://morrow.morrow-app.workers.dev (test tokens only)
+<p align="center">
+  <strong>Save part of every winning trade for the people you love.</strong><br>
+  Built on Solana for the Solana Perps and Prediction Markets Hackathon.
+</p>
 
-MORROW sits next to a perpetual-futures account on [Velocity](https://velocity.exchange) (Solana). When you close a
-trade at a profit, MORROW asks whether to put part of that profit aside, then moves it in one transaction into
-**purpose vaults**: a fund for your child, a deposit for a home, personal savings.
+<p align="center">
+  <a href="https://morrow.morrow-app.workers.dev"><b>Live app (devnet)</b></a> ·
+  <a href="https://explorer.solana.com/address/3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv?cluster=devnet">Program on Explorer</a> ·
+  <a href="video/pitch/">Pitch video</a> ·
+  <a href="video/technical/">Technical walkthrough</a> ·
+  <a href="SUBMISSION.md">Submission</a>
+</p>
+
+---
+
+## The problem
+
+Perpetual-futures traders win and lose in cycles. A good week is usually followed by bigger positions, and the profit
+goes back into the market. Very few traders move money out while they are ahead, because doing it by hand takes
+several steps at exactly the moment they would rather be trading.
+
+## What MORROW does
+
+MORROW sits beside a trading account on [Velocity](https://velocity.exchange), a perpetuals exchange on Solana.
+When you close a trade at a profit, MORROW asks whether to put part of it aside:
+
+> **Save $220.81?** Send $88.32 to Maya's Future · Send $88.32 to First home · Send $44.16 to Rainy day
+
+One confirmation sends a single Solana transaction. It settles the profit on Velocity, withdraws the share you chose and
+splits it across your **purpose vaults**. Either every step happens or none does.
+
+<p align="center">
+  <img src="docs/assets/screen-trade.png" alt="The MORROW trade page: live SOL-PERP chart, order ticket, collateral and realized PnL" width="100%">
+</p>
 
 ---
 
 ## How it works
 
-1. **Connect and onboard.** MORROW records your current realized PnL on Velocity as a *high-water mark*. Profit you
-   made before joining is never counted.
-2. **Create vaults** and choose what share of each new profit goes to each one, for example 10% / 10% / 5%.
-3. **Trade on Velocity.** When a position closes in profit, MORROW shows a prompt such as
-   *"Send $103.35 to Maya's Future?"*, one line per vault.
-4. **Confirm once.** A single transaction settles the profit on Velocity, withdraws the amount being saved and splits
-   it across your vaults. Either every step happens or none does.
-5. **Only new profit counts.** After a loss, no prompt appears until your realized PnL is back above the high-water
-   mark, and then only the part above it is offered.
+1. **Activate.** MORROW reads your realized PnL from your Velocity account and stores it as your *high-water mark*.
+   Profit made before you joined never counts.
+2. **Create vaults.** Name each one after what it is for, such as a child's fund, a home deposit or a rainy-day pot,
+   and pick its withdrawal rule.
+3. **Choose your splits,** for example 10% / 10% / 5%. The rest of each profit stays in your trading account.
+4. **Trade on Velocity.** When realized PnL rises above the high-water mark, MORROW offers the new profit, one line per
+   vault.
+5. **Confirm once.** The save runs in one transaction and raises the high-water mark to the PnL it used, so the same
+   dollar is never counted twice.
 
-### Vault types
+<p align="center">
+  <img src="docs/assets/hwm.png" alt="Chart: cumulative realized PnL, the high-water mark, and the amount saved at each new high" width="100%">
+</p>
+
+After a loss, nothing is offered until your realized PnL is back above the mark, and then only the part above it.
+The chart is an illustrative PnL path; the saved amounts come from MORROW's real allocation code
+(`app/src/lib/allocation/math.ts`), which the program checks against the same fixtures.
+
+### Vault rules
 
 | Type | Who can withdraw | When |
 |---|---|---|
 | Flexible | Owner | Any time |
 | Time-locked | Owner | After the unlock date |
-| Beneficiary | The named beneficiary only (never the owner) | After the unlock date |
+| Beneficiary | The named beneficiary only, never the owner | After the unlock date |
 
-Anyone can deposit into any vault, so a grandparent can add to a child's fund. Funds leave a vault only through
-`withdraw`, under the rules above.
+Anyone can deposit into any vault, so a grandparent can add to a child's fund. Money leaves a vault only through the
+program's `withdraw` instruction, under the vault's rule.
+
+<p align="center">
+  <img src="docs/assets/screen-purposes.png" alt="Purpose vaults on the landing page, each with its own colour" width="100%">
+</p>
 
 ---
 
-## Status
+## Architecture
 
-| Component | State |
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="Architecture: browser app, Cloudflare Worker and Solana devnet programs" width="100%">
+</p>
+
+MORROW has three parts. None of them holds user funds or keys.
+
+**1. The MORROW program** (`program/`, Anchor 0.31, Rust). Six instructions:
+
+| Instruction | What it does |
 |---|---|
-| Anchor program | Built in CI; 30 tests passing (spec tests 1–13 plus shared-fixture checks) |
-| Devnet program | Deployed: [`3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv`](https://explorer.solana.com/address/3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv?cluster=devnet), 335,712 bytes, 1.3× upgrade headroom ([deploy transaction](https://explorer.solana.com/tx/5m9GGW1t4okspdv67jLi669o4s3nmnqq6ovqJmmbY9vPBeM34vdjGGc2LrPNrjUj8Thy6exUqw4w7yebdcDp8LhC?cluster=devnet)) |
-| Devnet flows | Onboarding, vault creation, splits, deposits, an allowed withdrawal and a rejected one, run on devnet with `app/scripts/devnet-vaults.ts` (signatures in `docs/DEVNET_RUN.md`) |
-| Website | Landing page and app on Cloudflare Workers, pointed at devnet |
-| Devnet trading | Works on Velocity devnet: each order first posts a fresh Pyth Pro price on-chain. A browser test runs the whole app flow on devnet (dUSDT faucet, activate, vault, splits, deposit, open, close, vault deposit) |
-| End-to-end trading demo | Passes on the local Velocity fork, both scripted and through the UI in a browser |
+| `init_user` | Creates the `UserConfig` PDA and sets the high-water mark to the owner's current Velocity `settled_perp_pnl` |
+| `create_vault` | Creates a `Vault` PDA and its program-owned token account, with a fixed withdrawal rule |
+| `set_splits` | Stores up to eight (vault, basis points) pairs, at most 100% in total |
+| `allocate` | Reads realized PnL from the owner's Velocity account, computes each vault's share of the profit above the mark, moves the tokens and raises the mark |
+| `deposit` | Anyone adds tokens to a vault |
+| `withdraw` | Moves tokens out, only if the vault's rule allows the signer at the current time |
 
-### About trading on devnet
+Accounts:
 
-Velocity's devnet markets read Pyth Lazer price accounts, and Velocity's own devnet price pusher is not always running
-(the SOL-PERP feed had been stale for days when this was built). MORROW does not depend on it: on devnet, every order
-transaction starts with Velocity's permissionless `postPythLazerOracleUpdate`, carrying a Pyth Pro (Lazer) update
-signed by Pyth and fetched by the site's Worker (`/api/pyth/update`). The transaction is
-`[compute budget, ed25519 verify, post Pyth update, Velocity order]`, about 980 bytes.
+| Account | Seeds | Holds |
+|---|---|---|
+| `UserConfig` | `["user", owner]` | owner, savings mint, high-water mark, total saved, vault count, splits |
+| `Vault` | `["vault", owner, vault_id]` | name, purpose, rule, beneficiary, unlock time, running totals |
+| Vault token account | `["vault_token", vault]` | the vault's dUSDT, owned by the program |
 
-- Needs the `PYTH_API_KEY` Worker secret (see Deployment). Without it, the trade page shows that orders are paused.
-- SOL, BTC and ETH are tradable (the markets Velocity lists on devnet). HYPE and ZEC, Velocity mainnet markets, are
-  shown watch-only with live prices and charts.
-- Fills come from Velocity's devnet market and can sit some way off the reference price.
-- No wallet install needed: **Use a test wallet** creates a devnet key in the browser (localStorage, devnet only).
-  Browser wallets (Phantom, Solflare, Backpack) work as usual.
-- `DEPLOYER_KEYPAIR=… PYTH_API_KEY=… npx tsx scripts/devnet-trade.ts` opens and closes 0.1 SOL-PERP from a script.
+`allocate` does not trust the client for the PnL figure. It reads the owner's Velocity `User` account and checks the
+owning program, the address derivation, the size, the discriminator and the authority before it uses
+`settled_perp_pnl`. It can move at most the amount withdrawn from Velocity in the same transaction.
 
-The one-tap save needs a realized profit, which on devnet means a winning trade. The local fork below can set the
-price, so it shows the full profit-and-save path on demand.
+**2. The web app** (`app/`, Next.js static export). Pages hold no logic: everything lives in hooks
+(`useMorrow`, `usePerps`, `useLive`). Velocity is reached only through a `PerpsVenue` interface
+(`app/src/lib/perps/`), so another venue can be added without touching the rest of the app.
+The one-tap transaction is built in `app/src/lib/allocation/buildAllocationTx.ts`:
 
-### The local fork
+```
+[ compute budget,
+  (devnet) ed25519 verify + post a signed Pyth Pro price,
+  Velocity: update AMM + settle PnL + withdraw,
+  MORROW:   allocate  -> vault 1, vault 2, vault 3 ]
+```
 
-The local fork runs **Velocity's real program**, copied byte for byte from its devnet deployment, together with
-MORROW's program, in an in-process Solana VM. Market accounts are cloned from devnet on first use. Two things are
-simulated:
+It is checked against Solana's 1,232-byte limit before it is signed.
 
-- **the price feed:** we set the oracle price;
-- **the counterparty:** a small "house" market maker quotes around that price.
+**3. The edge Worker** (`app/worker/`, Cloudflare). It serves the static site and a small API:
 
-Everything else is the real code path, including the one-tap transaction executed by Velocity's own program.
+| Route | What it does |
+|---|---|
+| `GET /api/health` | Which live sources are configured (`pyth`, `rpc: helius \| public`) |
+| `GET /api/markets` | Prices and 24h stats for SOL, BTC, ETH, HYPE, ZEC (Coinbase public API, cached 5 s) |
+| `GET /api/candles?symbol=SOL&tf=900` | Candles for the charts |
+| `GET /api/pyth/update?feeds=6,1,2,8` | A signed Pyth Pro (Lazer) update in Solana format, for Velocity's `postPythLazerOracleUpdate` |
+| `POST /api/rpc` and WebSocket | Devnet JSON-RPC relay to Helius, limited to the methods the app uses |
+
+API keys (`PYTH_API_KEY`, `HELIUS_API_KEY`) are Worker secrets and never reach the browser.
+
+### Why devnet trading needed extra work
+
+Velocity's devnet markets read Pyth Lazer price accounts, and Velocity's own devnet price pusher was not running
+during the hackathon. MORROW does not wait for it: every devnet order starts with Velocity's permissionless
+`postPythLazerOracleUpdate`, carrying a fresh Pyth-signed price fetched by the Worker. The order transaction is
+`[compute budget, ed25519 verify, post Pyth update, Velocity place-and-take]`, about 980 bytes.
+
+---
+
+## What is live and what is simulated
+
+| Part | Where it runs | State |
+|---|---|---|
+| MORROW program | Solana devnet, [`3UHkaf…VGv`](https://explorer.solana.com/address/3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv?cluster=devnet) | Deployed, 335,712 bytes ([deploy transaction](https://explorer.solana.com/tx/5m9GGW1t4okspdv67jLi669o4s3nmnqq6ovqJmmbY9vPBeM34vdjGGc2LrPNrjUj8Thy6exUqw4w7yebdcDp8LhC?cluster=devnet)) |
+| Activate, vaults, splits, deposits, withdrawals | Devnet, from the live site | Working; a run with every signature is in [`docs/DEVNET_RUN.md`](docs/DEVNET_RUN.md) |
+| Trading (open, close) | Velocity devnet, with Pyth Pro prices posted per order | Working. Fills come from Velocity's thin devnet market and sit well away from the reference price, so a round trip loses money |
+| Profit and the one-tap save | Local fork: Velocity's real program, copied byte for byte from devnet | Working, in the browser and as a script. The price feed and the market maker are simulated |
+| Prices and charts | Coinbase public API via the Worker | Live |
+| Usage stats and activity | Read from the MORROW program's accounts and transactions | Live |
+
+**Why a local fork for the profit step.** A save needs a realized profit, and Velocity's devnet market cannot produce
+one on demand: its quotes sit far from the oracle price, so every devnet round trip loses money. The local fork runs
+Velocity's real program next to MORROW's in an in-process Solana VM, clones the market accounts from devnet, and lets
+us set the price. Only two things are simulated: the price feed and a small market maker that quotes around it.
+
+**No wallet needed.** On devnet, **Use a test wallet** creates a key in the browser (localStorage, devnet only).
+Browser wallets such as Phantom, Solflare and Backpack work as usual.
 
 ---
 
@@ -93,7 +180,7 @@ program/                        Anchor program (Rust) and its tests
 app/                            Next.js frontend and scripts
   src/app/                      routes: / (landing), /app, /app/trade, /app/vaults, /app/vault?address=, /app/settings
   src/components/marketing/     landing page sections
-  src/components/app/           app shell (sidebar, wallet) and app views
+  src/components/app/           app shell (top navigation, wallet) and app views
   src/components/ui/            design-system primitives (Radix-based)
   src/hooks/                    all UI state and actions (pages hold no logic)
   src/lib/perps/                PerpsVenue interface and the Velocity implementation
@@ -104,10 +191,16 @@ app/                            Next.js frontend and scripts
   scripts/devnet-vaults.ts      vault flows on public devnet (no trading)
   scripts/velocity-smoke.ts     read-only devnet health check
   scripts/deploy-program.ts     devnet deploy without the Solana CLI
+  scripts/devnet-trade.ts       open and close 0.1 SOL-PERP on devnet with fresh Pyth prices
+  scripts/docs-figures.ts       renders the README figures in docs/assets
+  worker/                       Cloudflare Worker: static site + /api routes
   scripts/build-edge-worker.mjs Cloudflare deploy with the files embedded in the Worker
   wrangler.jsonc                Cloudflare Workers static-assets config
 
 docs/VELOCITY_SDK_NOTES.md      how MORROW integrates with Velocity (APIs, account layout, findings)
+docs/DEVNET_RUN.md              devnet run with every transaction signature
+docs/assets/                    README figures and screenshots
+video/                          pitch and technical videos, scripts and reports
 .github/workflows/morrow-ci.yml program: build, test and devnet deploy
 .github/workflows/web.yml       website: typecheck, tests, static build, Cloudflare deploy
 ```
@@ -120,8 +213,8 @@ docs/VELOCITY_SDK_NOTES.md      how MORROW integrates with Velocity (APIs, accou
 | Styling | Tailwind CSS 4 with design tokens in `globals.css` | One set of tokens for the light landing page and the dark app |
 | Primitives | Radix UI (dialog, tabs, accordion, dropdown, tooltip) with `class-variance-authority` | Accessible behaviour without a visual opinion |
 | Icons | lucide-react | MIT-licensed, consistent stroke style, tree-shaken per icon |
-| Motion | motion (Framer Motion) | Scroll reveals and the hero, with `prefers-reduced-motion` respected |
-| Charts | Recharts | Vault balance history and the high-water-mark illustration |
+| Motion | CSS keyframes | Hero entrance, dawn gradient and vault pillars, all off under `prefers-reduced-motion` |
+| Charts | lightweight-charts (TradingView), Recharts | Candles on the trade page; vault history and the high-water-mark illustration |
 | Globe | cobe | 5 kB WebGL globe on the landing page |
 | Toasts | sonner | Transaction results |
 | Type | Outfit (display), Inter (text), Geist Mono, all self-hosted via Fontsource | No third-party font requests, which keeps the CSP strict |
@@ -218,15 +311,7 @@ push. It uploads the program binary and IDL as artifacts.
 
 ### Website (Cloudflare)
 
-The site is a static Next.js export served by a Cloudflare Worker (`app/worker/`), which also answers a small API:
-
-| Route | What it does |
-|---|---|
-| `GET /api/health` | Which live sources are configured (`pyth`, `rpc: helius \| public`) |
-| `GET /api/markets` | Spot prices and 24h stats for SOL, BTC, ETH, HYPE, ZEC (Coinbase public API, cached 5 s) |
-| `GET /api/candles?symbol=SOL&tf=900` | OHLC candles for the charts |
-| `GET /api/pyth/update?feeds=6,1,2,8` | One signed Pyth Pro update in Solana format, for Velocity's `postPythLazerOracleUpdate` |
-| `POST /api/rpc` (and WebSocket) | Devnet JSON-RPC relay to Helius, limited to the methods the app uses |
+The site is a static Next.js export served by the Cloudflare Worker in `app/worker/` (routes listed under Architecture).
 
 Worker secrets (Cloudflare dashboard → Workers & Pages → `morrow` → Settings → Variables and Secrets, type
 **Secret**; or `npx wrangler secret put NAME`). They stay on the server and are never sent to the browser:
@@ -297,13 +382,20 @@ Copy `.env.example` to `app/.env.local`. Every value has a default.
 
 ## Limitations
 
-- Trading on public devnet is blocked while Velocity's devnet price feed is stale; the trade page shows how long it
-  has been paused. Vaults, deposits, withdrawals and onboarding work on devnet.
+- Velocity's devnet market fills far from the reference price, so a devnet round trip loses money. The profit-and-save
+  path is shown on the local fork.
 - The public devnet RPC is rate-limited. Under load, point `DEVNET_RPC_URL` at a dedicated devnet endpoint.
 - Only Velocity sub-account 0 is read.
 - Allocation is always confirmed by the user; nothing moves automatically.
 
 ## Roadmap
 
-Automatic allocation, more venues, guardian recovery, multiple beneficiaries, recurring deposits and yield on vault
-balances.
+- Mainnet launch on Velocity once its markets and price feeds are live there, after an external audit.
+- Optional automatic saving: a standing instruction that runs the same `allocate` after each profitable close.
+- More venues behind the `PerpsVenue` interface, and prediction-market winnings as a second profit source.
+- Yield on vault balances, recurring deposits, several beneficiaries per vault and guardian recovery.
+
+## License and credits
+
+Built by [Mustywalletdev](https://github.com/Mustywalletdev). Velocity SDK by Velocity; price data by Pyth and
+Coinbase; RPC by Helius. Brand artwork in `app/public/brand/`.

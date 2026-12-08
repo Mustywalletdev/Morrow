@@ -1,4 +1,4 @@
-# Devnet run
+# MORROW · Devnet run log
 
 Everything in the demo that doesn't need a trade fill, run on public Solana devnet against the deployed program
 `3UHkafTWffRtaaw9DgYbo21veA2ZC4ooiazBVyFFWVGv` with `app/scripts/devnet-vaults.ts` on 7 Dec 2026.

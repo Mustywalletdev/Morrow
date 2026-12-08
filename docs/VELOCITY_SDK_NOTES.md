@@ -1,4 +1,4 @@
-# Velocity SDK notes (Phase 0)
+# MORROW · Velocity SDK integration notes
 
 SDK: `@velocity-exchange/sdk@0.27.0` (IDL `velocity` v2.169.0). Velocity is a fork of Drift v2
 (docs: "Migrating from Drift"). All file references are inside
