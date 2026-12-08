@@ -285,10 +285,17 @@ export class MorrowClient {
   async fetchRecentActivity(limit = 20): Promise<ActivityEntry[]> {
     const sigs = (await this.connection.getSignaturesForAddress(this.programId, { limit })).filter((s) => !s.err);
     if (!sigs.length) return [];
-    const txs = await this.connection.getTransactions(
-      sigs.map((s) => s.signature),
-      { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
-    );
+    const opts = { maxSupportedTransactionVersion: 0, commitment: "confirmed" } as const;
+    const ids = sigs.map((s) => s.signature);
+    // One batch when the RPC allows it; rate-limited public endpoints get small sequential chunks instead.
+    const txs = await this.connection.getTransactions(ids, opts).catch(async () => {
+      const all: Awaited<ReturnType<Connection["getTransactions"]>> = [];
+      for (let i = 0; i < ids.length; i += 4) {
+        all.push(...(await this.connection.getTransactions(ids.slice(i, i + 4), opts).catch(() => ids.slice(i, i + 4).map(() => null))));
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      return all;
+    });
     const out: ActivityEntry[] = [];
     txs.forEach((tx, i) => {
       if (!tx?.meta?.logMessages) return;
