@@ -52,19 +52,20 @@ def scene(name):
 
 # ---- Explorer: continuous; the folders open while the VO runs
 scene("Explorer")
-s = seg(say["b01"] - 0.5, 0)  # end filled in below
-t = place("b01", s["at"] + 0.4)
-t = place("b02", t + 0.35)
-t = place("b03", t + 0.35)
-s["b"] = round(s["a"] + (t + 0.5 - s["at"]), 3)
-T = s["at"] + (s["b"] - s["a"])
+s = seg(say["b01"] - 0.3, say["b01"] + 2.7)
+place("b01", s["at"] + 0.3)
+# straight cut to the tree once program/ and app/ are both open (the clicks take ~13 s in the take)
+TREE_OPEN = say["b02"] - 0.5
+s = seg(TREE_OPEN, TREE_OPEN + 0.2 + dur["b02"] + 0.5)
+place("b02", s["at"] + 0.2)
 
 
-def code_beat(bid):
+def code_beat(bid, palette=True):
     # quick open with the query typed, then a straight cut to the selection landing
-    seg(typed[bid] - 0.45, typed[bid] + 0.2)
-    s = seg(say[bid] - 0.8, say[bid] + 0.25 + dur[bid] + 0.45)
-    place(bid, s["at"] + 0.8 + 0.25)
+    if palette:
+        seg(typed[bid] - 0.4, typed[bid] + 0.1)
+    s = seg(say[bid] - 0.6, say[bid] + 0.1 + dur[bid] + 0.3)
+    place(bid, s["at"] + 0.6 + 0.1)
 
 
 scene("Main flow")
@@ -72,14 +73,14 @@ for b in ["b04", "b05", "b06", "b07"]:
     code_beat(b)
 scene("Decisions")
 for b in ["b08", "b09", "b10", "b11", "b12", "b13", "b14"]:
-    code_beat(b)
+    code_beat(b, palette=b != "b09")  # b09 stays in the file b08 opened
 scene("Hardest problem")
 for b in ["b15", "b16", "b17", "b18"]:
     code_beat(b)
 
 # ---- Tests: real terminal; the wait for the program suite is cut
 scene("Tests")
-s = seg(say["b19"] - 1.0, runs["program"] + 1.4, "top")
+s = seg(say["b19"] - 0.6, runs["program"] + 1.2, "top")
 place("b19", s["at"] + 0.6)
 s = seg(say["b20"] - 0.6, 0, "top")
 t = place("b20", s["at"] + 0.4)
@@ -89,8 +90,8 @@ T = s["at"] + (s["b"] - s["a"])
 
 scene("What's next")
 code_beat("b22")
-segments[-1]["b"] = round(segments[-1]["b"] + 0.6, 3)
-T += 0.6
+segments[-1]["b"] = round(segments[-1]["b"] + 0.5, 3)
+T += 0.5
 TOTAL = round(T, 3)
 
 # ---- captions (max 2 lines x 42 chars)
@@ -162,14 +163,23 @@ for c in cues:
     ass.append(f"Dialogue: 0,{ts(c['start'], '.')[1:-1]},{ts(c['end'], '.')[1:-1]},{style},,0,0,0,,{text}")
 (WORK / "captions.ass").write_text("\n".join(ass) + "\n")
 
-# ---- video: trim + concat (straight cuts), captions burned in
-parts, labels = [], []
+import os
+if os.environ.get("DRY"):
+    print(f"total {TOTAL:.2f}s"); raise SystemExit
+# ---- video: each segment cut on its own (low memory), joined with straight cuts, captions burned in
+segdir = WORK / "segs"
+segdir.mkdir(exist_ok=True)
+lst = []
 for i, s in enumerate(segments):
-    parts.append(f"[0:v]trim=start={s['a']}:end={s['b']},setpts=PTS-STARTPTS,fps=30[v{i}]")
-    labels.append(f"[v{i}]")
-fc = ";".join(parts) + ";" + "".join(labels) + f"concat=n={len(segments)}:v=1:a=0,settb=1/30,subtitles={WORK / 'captions.ass'}[out]"
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(RAW / "take.webm"), "-filter_complex", fc, "-map", "[out]",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "6", "-pix_fmt", "yuv420p", "-r", "30", str(WORK / "cut.mp4")], check=True)
+    f = segdir / f"s{i:02}.mp4"
+    n = round((s["b"] - s["a"]) * 30)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s["a"]), "-i", str(RAW / "take.webm"), "-vf", "fps=30", "-frames:v", str(n),
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "6", "-pix_fmt", "yuv420p", "-an", str(f)], check=True)
+    lst.append(f"file '{f}'")
+(segdir / "list.txt").write_text("\n".join(lst) + "\n")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(segdir / "list.txt"),
+                "-vf", f"subtitles={WORK / 'captions.ass'}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "6", "-pix_fmt", "yuv420p", "-r", "30",
+                str(WORK / "cut.mp4")], check=True)
 
 # ---- VO track
 ins, fl = [], []

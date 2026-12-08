@@ -23,6 +23,7 @@ app/.localnet/
 
 # Raw recordings and build files for the videos (the final MP4s are committed)
 video/*/raw/
+video/*/raw-old/
 video/*/clips/
 video/*/work/*
 !video/*/work/*.json
