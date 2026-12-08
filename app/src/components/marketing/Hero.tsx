@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Baby, CalendarClock, Check, HandCoins, House, LockKeyhole, PiggyBank, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { wide } from "@/lib/brand";
 
 /** Small white tile floating around the hero, like an object on a desk. */
 function Tile({ className, children, delay = 0, rotate = 0 }: { className?: string; children: React.ReactNode; delay?: number; rotate?: number }) {
@@ -59,10 +60,7 @@ export function Hero() {
       <div className="relative mx-auto max-w-4xl px-6 text-center">
         <h1 style={{ animationDelay: "0s" }} className="rise font-display text-[44px] font-medium leading-[0.98] tracking-[-0.045em] text-balance sm:text-6xl md:text-[84px]">
           Turn winning trades into{" "}
-          <span className="relative whitespace-nowrap">
-            <span className="absolute inset-x-[-0.12em] bottom-[0.06em] top-[0.18em] -z-10 rounded-[0.3em] bg-lime-soft" />
-            tomorrow.
-          </span>
+          <span className="text-dawn whitespace-nowrap pr-[0.04em]">tomorrow.</span>
         </h1>
         <p style={{ animationDelay: "0.16s" }} className="rise mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60 md:text-xl">
           Every time you close a trade in profit, MORROW offers to put part of it aside for your child, your home or your future, in one tap.
@@ -82,8 +80,15 @@ export function Hero() {
         </p>
       </div>
 
-      <div style={{ animationDelay: "0.3s", ["--rise" as string]: "48px" }} className="rise relative mx-auto mt-16 max-w-5xl px-4 md:mt-20">
-        <ProductMock />
+      <div style={{ animationDelay: "0.3s", ["--rise" as string]: "48px" }} className="rise relative mx-auto mt-16 max-w-6xl px-3 md:mt-20 md:px-6">
+        {/* The product rising over a dawn horizon: MORROW is Old English for "tomorrow". */}
+        <div className="relative overflow-hidden rounded-[32px] px-3 pt-8 md:rounded-[40px] md:px-16 md:pt-16">
+          <img src={wide("dawn")} alt="" fetchPriority="high" decoding="async" className="dawn-drift absolute inset-0 size-full object-cover" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(60%_80%_at_50%_100%,rgb(255_214_160/0.55),transparent)]" />
+          <div className="relative">
+            <ProductMock />
+          </div>
+        </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-paper to-transparent" />
       </div>
     </section>

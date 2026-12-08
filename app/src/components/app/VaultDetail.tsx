@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { stripFor, wide } from "@/lib/brand";
 import { useMemo, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { ArrowDownToLine, ArrowLeft, ArrowUpFromLine, ArrowUpRight, Copy, LockKeyhole, Share2, Sparkles } from "lucide-react";
@@ -117,8 +118,14 @@ function Detail({ address }: { address: string }) {
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <Card className="overflow-hidden">
-          <div className="p-6 md:p-8">
+        <Card className="relative overflow-hidden">
+          <img
+            src={wide(stripFor(vault.address.toBase58(), vault.purpose))}
+            alt=""
+            decoding="async"
+            className="pointer-events-none absolute inset-x-0 top-0 h-56 w-full object-cover opacity-80 [mask-image:linear-gradient(black_30%,transparent)]"
+          />
+          <div className="relative p-6 md:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <span className="grid size-12 place-items-center rounded-2xl bg-white text-ink">
                 <Icon className="size-5" />

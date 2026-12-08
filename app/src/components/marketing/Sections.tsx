@@ -28,6 +28,7 @@ import { Reveal } from "./Reveal";
 import { Button } from "@/components/ui/button";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { wide } from "@/lib/brand";
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -250,7 +251,8 @@ export function VaultTypes() {
         </Reveal>
         <Reveal className="md:col-span-4" delay={0.1}>
           <div className="relative h-full overflow-hidden rounded-[28px] bg-ink p-7 text-white md:p-9">
-            <div className="pointer-events-none absolute -right-16 -top-16 size-96 rounded-full bg-[radial-gradient(closest-side,rgb(226_241_99/0.2),transparent)]" />
+            <img src={wide("sunrise")} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover opacity-90" />
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(11_11_12/0.15),rgb(11_11_12/0.55))]" />
             <div className="relative flex h-full flex-col justify-between gap-10">
               <div className="flex items-start justify-between">
                 <span className="grid size-12 place-items-center rounded-2xl bg-white/10">
@@ -260,7 +262,7 @@ export function VaultTypes() {
               </div>
               <div>
                 <h3 className="font-display text-3xl font-medium tracking-tight md:text-4xl">Maya&apos;s Future</h3>
-                <p className="mt-3 max-w-md text-white/55">
+                <p className="mt-3 max-w-md text-white/75">
                   Only Maya can withdraw, and only after her unlock date. Not even you, the owner, can take it back. The program enforces it, not a promise.
                 </p>
               </div>
@@ -270,7 +272,7 @@ export function VaultTypes() {
                   ["When", "After unlock"],
                   ["Owner", "Never"],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10">
+                  <div key={k} className="rounded-2xl bg-black/20 p-3 ring-1 ring-white/15 backdrop-blur-md">
                     <div className="font-mono text-[10px] uppercase tracking-widest text-white/40">{k}</div>
                     <div className="mt-1">{v}</div>
                   </div>
@@ -447,11 +449,11 @@ export function CTA() {
   return (
     <section className="px-3 pt-24 md:px-6 md:pt-32">
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] bg-ink px-6 py-28 text-center text-white md:py-36">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-[640px] w-[1400px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(255_255_255/0.55),transparent)]" />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[900px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(226_241_99/0.5),transparent)]" />
+        <img src={wide("dawn")} alt="" loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgb(255_205_150/0.35),transparent)]" />
         <Reveal className="relative">
           <h2 className="mx-auto max-w-2xl font-display text-4xl font-medium leading-[1.02] tracking-[-0.04em] md:text-6xl">Make your next win last longer than the trade.</h2>
-          <p className="mx-auto mt-5 max-w-md text-white/55">Connect a wallet, create your first vault and set your splits. It takes about two minutes on devnet.</p>
+          <p className="mx-auto mt-5 max-w-md text-white/75">Connect a wallet, create your first vault and set your splits. It takes about two minutes on devnet.</p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild variant="primary" size="lg" className="pr-4">
               <Link href="/app">

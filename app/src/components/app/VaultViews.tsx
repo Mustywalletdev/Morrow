@@ -15,6 +15,7 @@ import { useMorrowContext } from "@/hooks/MorrowContext";
 import type { TxState } from "@/hooks/useSendTx";
 import TxStatus from "@/components/TxStatus";
 import { MODE, PURPOSE } from "./purpose";
+import { stripFor, wide } from "@/lib/brand";
 
 export const vaultHref = (v: { address: PublicKey } | string) => `/app/vault?address=${typeof v === "string" ? v : v.address.toBase58()}`;
 
@@ -56,8 +57,15 @@ export function VaultCard({ vault: v, splitBps, nowTs }: { vault: Vault; splitBp
   return (
     <Link
       href={vaultHref(v)}
-      className="group relative flex flex-col justify-between gap-8 overflow-hidden rounded-[26px] border border-line bg-surface-2 p-6 transition-all hover:-translate-y-0.5 hover:border-white/15"
+      className="group relative flex flex-col justify-between gap-8 overflow-hidden rounded-[26px] border border-line bg-surface-2 p-6 transition-all hover:-translate-y-0.5 hover:border-white/15 [&>*]:relative"
     >
+      <img
+        src={wide(stripFor(v.address.toBase58(), v.purpose))}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="pointer-events-none !absolute inset-x-0 top-0 h-36 w-full object-cover opacity-75 transition-opacity duration-500 [mask-image:linear-gradient(black,transparent)] group-hover:opacity-100"
+      />
       <div className="flex items-start justify-between">
         <span className="grid size-12 place-items-center rounded-2xl bg-white text-ink">
           <Icon className="size-5" />

@@ -1,4 +1,5 @@
 "use client";
+import { wide } from "@/lib/brand";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Coins, Droplets, Gauge, PiggyBank, Plus, Sparkles, TrendingUp, Vault as VaultIcon } from "lucide-react";
@@ -48,7 +49,7 @@ const PREVIEW_STEPS = [
 function GetStarted() {
   return (
     <div className="relative overflow-hidden rounded-[28px] bg-surface-2 ring-1 ring-line">
-      <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(226_241_99/0.18),transparent)]" />
+      <img src={wide("dawn")} alt="" decoding="async" className="pointer-events-none absolute inset-0 size-full object-cover opacity-60 [mask-image:linear-gradient(to_right,black,transparent_75%)]" />
       <div className="relative grid grid-cols-1 gap-8 p-6 md:p-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div>
           <h1 className="font-display text-3xl font-medium tracking-tight md:text-4xl">Save from every winning trade.</h1>
