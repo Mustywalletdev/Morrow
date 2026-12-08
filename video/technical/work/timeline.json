@@ -1,208 +1,214 @@
 {
- "total": 176.755,
+ "total": 176.768,
  "segments": [
   {
-   "a": 14.995,
-   "b": 23.285,
+   "a": 15.529,
+   "b": 18.529,
    "at": 0.0,
    "pos": "bottom"
   },
   {
-   "a": 46.255,
-   "b": 46.755,
-   "at": 8.29,
+   "a": 22.855,
+   "b": 28.854,
+   "at": 3.0,
    "pos": "bottom"
   },
   {
-   "a": 53.001,
-   "b": 59.002,
-   "at": 8.79,
+   "a": 38.002,
+   "b": 38.502,
+   "at": 8.999,
    "pos": "bottom"
   },
   {
-   "a": 63.023,
-   "b": 63.523,
-   "at": 14.791,
+   "a": 46.339,
+   "b": 52.34,
+   "at": 9.499,
    "pos": "bottom"
   },
   {
-   "a": 68.404,
-   "b": 78.36,
-   "at": 15.291,
+   "a": 57.302,
+   "b": 57.802,
+   "at": 15.5,
    "pos": "bottom"
   },
   {
-   "a": 81.728,
-   "b": 82.228,
-   "at": 25.247,
+   "a": 63.019,
+   "b": 72.975,
+   "at": 16.0,
    "pos": "bottom"
   },
   {
-   "a": 87.162,
-   "b": 95.128,
-   "at": 25.747,
+   "a": 76.573,
+   "b": 77.073,
+   "at": 25.956,
    "pos": "bottom"
   },
   {
-   "a": 97.69,
-   "b": 98.19,
-   "at": 33.713,
+   "a": 82.901,
+   "b": 90.867,
+   "at": 26.456,
    "pos": "bottom"
   },
   {
-   "a": 102.251,
-   "b": 108.475,
-   "at": 34.213,
+   "a": 93.547,
+   "b": 94.047,
+   "at": 34.422,
    "pos": "bottom"
   },
   {
-   "a": 112.105,
-   "b": 112.605,
-   "at": 40.437,
+   "a": 98.236,
+   "b": 104.46,
+   "at": 34.922,
    "pos": "bottom"
   },
   {
-   "a": 117.18,
-   "b": 128.206,
-   "at": 40.937,
+   "a": 108.033,
+   "b": 108.533,
+   "at": 41.146,
    "pos": "bottom"
   },
   {
-   "a": 137.573,
-   "b": 150.117,
-   "at": 51.963,
+   "a": 113.542,
+   "b": 124.568,
+   "at": 41.646,
    "pos": "bottom"
   },
   {
-   "a": 152.832,
-   "b": 153.332,
-   "at": 64.507,
+   "a": 133.925,
+   "b": 146.469,
+   "at": 52.672,
    "pos": "bottom"
   },
   {
-   "a": 157.55,
-   "b": 168.651,
-   "at": 65.007,
+   "a": 149.257,
+   "b": 149.757,
+   "at": 65.216,
    "pos": "bottom"
   },
   {
-   "a": 172.202,
-   "b": 172.702,
-   "at": 76.108,
+   "a": 154.297,
+   "b": 165.398,
+   "at": 65.716,
    "pos": "bottom"
   },
   {
-   "a": 176.468,
-   "b": 190.38,
-   "at": 76.608,
+   "a": 169.08,
+   "b": 169.58,
+   "at": 76.817,
    "pos": "bottom"
   },
   {
-   "a": 192.773,
-   "b": 193.273,
-   "at": 90.52,
+   "a": 173.445,
+   "b": 187.357,
+   "at": 77.317,
    "pos": "bottom"
   },
   {
-   "a": 197.941,
-   "b": 209.937,
-   "at": 91.02,
+   "a": 189.731,
+   "b": 190.231,
+   "at": 91.229,
    "pos": "bottom"
   },
   {
-   "a": 212.604,
-   "b": 213.104,
-   "at": 103.016,
+   "a": 195.251,
+   "b": 207.247,
+   "at": 91.729,
    "pos": "bottom"
   },
   {
-   "a": 217.296,
-   "b": 224.814,
-   "at": 103.516,
+   "a": 209.924,
+   "b": 210.424,
+   "at": 103.725,
    "pos": "bottom"
   },
   {
-   "a": 228.011,
-   "b": 228.511,
-   "at": 111.034,
+   "a": 214.577,
+   "b": 222.095,
+   "at": 104.225,
    "pos": "bottom"
   },
   {
-   "a": 232.757,
-   "b": 238.981,
-   "at": 111.534,
+   "a": 225.28,
+   "b": 225.78,
+   "at": 111.743,
    "pos": "bottom"
   },
   {
-   "a": 242.004,
-   "b": 242.504,
-   "at": 117.759,
+   "a": 230.142,
+   "b": 236.366,
+   "at": 112.243,
    "pos": "bottom"
   },
   {
-   "a": 246.487,
-   "b": 254.926,
-   "at": 118.259,
+   "a": 239.484,
+   "b": 239.984,
+   "at": 118.468,
    "pos": "bottom"
   },
   {
-   "a": 257.625,
-   "b": 258.125,
-   "at": 126.697,
+   "a": 244.042,
+   "b": 252.481,
+   "at": 118.968,
    "pos": "bottom"
   },
   {
-   "a": 262.942,
-   "b": 270.609,
-   "at": 127.197,
+   "a": 255.212,
+   "b": 255.712,
+   "at": 127.406,
    "pos": "bottom"
   },
   {
-   "a": 273.712,
-   "b": 274.212,
-   "at": 134.865,
+   "a": 260.523,
+   "b": 268.19,
+   "at": 127.906,
    "pos": "bottom"
   },
   {
-   "a": 278.232,
-   "b": 285.526,
-   "at": 135.365,
+   "a": 271.28,
+   "b": 271.78,
+   "at": 135.574,
    "pos": "bottom"
   },
   {
-   "a": 288.932,
-   "b": 289.432,
-   "at": 142.659,
+   "a": 275.776,
+   "b": 283.07,
+   "at": 136.074,
    "pos": "bottom"
   },
   {
-   "a": 294.096,
-   "b": 301.216,
-   "at": 143.159,
+   "a": 286.487,
+   "b": 286.987,
+   "at": 143.368,
    "pos": "bottom"
   },
   {
-   "a": 307.609,
-   "b": 312.622,
-   "at": 150.279,
+   "a": 291.619,
+   "b": 298.739,
+   "at": 143.868,
+   "pos": "bottom"
+  },
+  {
+   "a": 309.195,
+   "b": 313.563,
+   "at": 150.988,
    "pos": "top"
   },
   {
-   "a": 324.623,
-   "b": 337.269,
-   "at": 155.292,
+   "a": 325.763,
+   "b": 338.358,
+   "at": 155.356,
    "pos": "top"
   },
   {
-   "a": 350.657,
-   "b": 351.157,
-   "at": 167.938,
+   "a": 351.602,
+   "b": 352.102,
+   "at": 167.951,
    "pos": "bottom"
   },
   {
-   "a": 355.803,
-   "b": 364.12,
-   "at": 168.438,
+   "a": 356.685,
+   "b": 365.002,
+   "at": 168.451,
    "pos": "bottom"
   }
  ],
@@ -214,102 +220,102 @@
   },
   {
    "id": "b02",
-   "at": 2.591,
+   "at": 3.2,
    "dur": 5.299
   },
   {
    "id": "b04",
-   "at": 9.49,
+   "at": 10.199,
    "dur": 5.001
   },
   {
    "id": "b05",
-   "at": 15.991,
+   "at": 16.7,
    "dur": 8.956
   },
   {
    "id": "b06",
-   "at": 26.447,
+   "at": 27.156,
    "dur": 6.966
   },
   {
    "id": "b07",
-   "at": 34.913,
+   "at": 35.622,
    "dur": 5.224
   },
   {
    "id": "b08",
-   "at": 41.637,
+   "at": 42.346,
    "dur": 10.026
   },
   {
    "id": "b09",
-   "at": 52.663,
+   "at": 53.372,
    "dur": 11.544
   },
   {
    "id": "b10",
-   "at": 65.707,
+   "at": 66.416,
    "dur": 10.101
   },
   {
    "id": "b11",
-   "at": 77.308,
+   "at": 78.017,
    "dur": 12.912
   },
   {
    "id": "b12",
-   "at": 91.72,
+   "at": 92.429,
    "dur": 10.996
   },
   {
    "id": "b13",
-   "at": 104.216,
+   "at": 104.925,
    "dur": 6.518
   },
   {
    "id": "b14",
-   "at": 112.234,
+   "at": 112.943,
    "dur": 5.224
   },
   {
    "id": "b15",
-   "at": 118.959,
+   "at": 119.668,
    "dur": 7.439
   },
   {
    "id": "b16",
-   "at": 127.897,
+   "at": 128.606,
    "dur": 6.667
   },
   {
    "id": "b17",
-   "at": 136.065,
+   "at": 136.774,
    "dur": 6.294
   },
   {
    "id": "b18",
-   "at": 143.859,
+   "at": 144.568,
    "dur": 6.12
   },
   {
    "id": "b19",
-   "at": 150.879,
+   "at": 151.588,
    "dur": 3.607
   },
   {
    "id": "b20",
-   "at": 155.692,
+   "at": 155.756,
    "dur": 4.603
   },
   {
    "id": "b21",
-   "at": 163.456,
+   "at": 163.469,
    "dur": 3.682
   },
   {
    "id": "b22",
-   "at": 169.138,
+   "at": 169.151,
    "dur": 6.817
   }
  ],
@@ -320,45 +326,45 @@
   ],
   [
    "Main flow",
-   8.290000000000001
+   8.999125714285714
   ],
   [
    "Decisions",
-   40.43732761904757
+   41.14645333333331
   ],
   [
    "Hardest problem",
-   117.7586095238095
+   118.46773523809522
   ],
   [
    "Tests",
-   150.27911428571446
+   150.9882400000002
   ],
   [
    "What's next",
-   167.93800000000002
+   167.95100000000002
   ]
  ],
  "cues": [
   {
    "start": 0.3,
-   "end": 2.540524761904762,
+   "end": 2.8405247619047618,
    "lines": [
     "This is the MORROW repository."
    ],
    "pos": "bottom"
   },
   {
-   "start": 2.5905247619047618,
-   "end": 4.660175047619048,
+   "start": 3.2,
+   "end": 5.2696502857142855,
    "lines": [
     "The Anchor program lives in program,"
    ],
    "pos": "bottom"
   },
   {
-   "start": 4.710175047619048,
-   "end": 8.489650476190477,
+   "start": 5.319650285714285,
+   "end": 9.099125714285714,
    "lines": [
     "and the web app and its",
     "Cloudflare Worker live in app."
@@ -366,8 +372,8 @@
    "pos": "bottom"
   },
   {
-   "start": 9.489999999999998,
-   "end": 15.090582857142854,
+   "start": 10.199,
+   "end": 15.799582857142857,
    "lines": [
     "Confirm runs this hook. It refreshes the",
     "preview, then builds one transaction."
@@ -375,8 +381,8 @@
    "pos": "bottom"
   },
   {
-   "start": 15.991,
-   "end": 20.523276943521594,
+   "start": 16.700000000000003,
+   "end": 21.232276943521597,
    "lines": [
     "buildAllocationTx orders it: the",
     "compute budget, Velocity's steps,"
@@ -384,8 +390,8 @@
    "pos": "bottom"
   },
   {
-   "start": 20.573276943521595,
-   "end": 25.547268571428575,
+   "start": 21.282276943521598,
+   "end": 26.256268571428578,
    "lines": [
     "then MORROW's allocate, capped",
     "at exactly the amount withdrawn."
@@ -393,8 +399,8 @@
    "pos": "bottom"
   },
   {
-   "start": 26.447000000000003,
-   "end": 30.54056103448276,
+   "start": 27.156000000000002,
+   "end": 31.249561034482763,
    "lines": [
     "Velocity's steps update the AMM,",
     "settle the closed position's profit,"
@@ -402,8 +408,8 @@
    "pos": "bottom"
   },
   {
-   "start": 30.59056103448276,
-   "end": 34.01298666666667,
+   "start": 31.299561034482764,
+   "end": 34.72198666666667,
    "lines": [
     "and withdraw to the",
     "trader's own token account."
@@ -411,16 +417,16 @@
    "pos": "bottom"
   },
   {
-   "start": 34.913000000000004,
-   "end": 37.22039161440186,
+   "start": 35.622,
+   "end": 37.92939161440186,
    "lines": [
     "On-chain, allocate reads that profit,"
    ],
    "pos": "bottom"
   },
   {
-   "start": 37.27039161440186,
-   "end": 40.73748952380953,
+   "start": 37.979391614401855,
+   "end": 41.446489523809525,
    "lines": [
     "plans the split, and",
     "transfers to each vault."
@@ -428,8 +434,8 @@
    "pos": "bottom"
   },
   {
-   "start": 41.637,
-   "end": 45.40644562358277,
+   "start": 42.346000000000004,
+   "end": 46.11544562358277,
    "lines": [
     "Decision one: never trust the",
     "app for the profit number."
@@ -437,8 +443,8 @@
    "pos": "bottom"
   },
   {
-   "start": 45.456445623582766,
-   "end": 48.61205177194688,
+   "start": 46.16544562358277,
+   "end": 49.321051771946884,
    "lines": [
     "read_settled_perp_pnl",
     "checks the owner program,"
@@ -446,8 +452,8 @@
    "pos": "bottom"
   },
   {
-   "start": 48.66205177194688,
-   "end": 52.263044761904766,
+   "start": 49.37105177194688,
+   "end": 52.97204476190477,
    "lines": [
     "the address, the size",
     "and the discriminator,"
@@ -455,8 +461,8 @@
    "pos": "bottom"
   },
   {
-   "start": 52.663000000000004,
-   "end": 56.79915309262167,
+   "start": 53.372,
+   "end": 57.50815309262167,
    "lines": [
     "then the authority, before it reads",
     "eight bytes at a fixed offset."
@@ -464,24 +470,24 @@
    "pos": "bottom"
   },
   {
-   "start": 56.84915309262167,
-   "end": 58.76537651491367,
+   "start": 57.558153092621666,
+   "end": 59.474376514913665,
    "lines": [
     "If Velocity changes its layout,"
    ],
    "pos": "bottom"
   },
   {
-   "start": 58.815376514913666,
-   "end": 59.90705463108321,
+   "start": 59.52437651491366,
+   "end": 60.61605463108321,
    "lines": [
     "this fails closed."
    ],
    "pos": "bottom"
   },
   {
-   "start": 59.95705463108321,
-   "end": 64.80663428571428,
+   "start": 60.666054631083206,
+   "end": 65.51563428571428,
    "lines": [
     "An amount passed in as an argument",
     "could be invented by any client."
@@ -489,8 +495,8 @@
    "pos": "bottom"
   },
   {
-   "start": 65.707,
-   "end": 70.26670630872484,
+   "start": 66.41599999999998,
+   "end": 70.97570630872481,
    "lines": [
     "Decision two: compose, don't call.",
     "MORROW never calls into Velocity."
@@ -498,8 +504,8 @@
    "pos": "bottom"
   },
   {
-   "start": 70.31670630872483,
-   "end": 76.40768,
+   "start": 71.0257063087248,
+   "end": 77.11667999999997,
    "lines": [
     "allocate transfers from the owner's own",
     "token account, which the owner signs for."
@@ -507,8 +513,8 @@
    "pos": "bottom"
   },
   {
-   "start": 77.30799999999999,
-   "end": 80.94712952380952,
+   "start": 78.01699999999998,
+   "end": 81.65612952380951,
    "lines": [
     "The client puts Velocity's settle",
     "and withdraw just before it,"
@@ -516,8 +522,8 @@
    "pos": "bottom"
   },
   {
-   "start": 80.99712952380952,
-   "end": 84.27924651305683,
+   "start": 81.70612952380951,
+   "end": 84.98824651305682,
    "lines": [
     "with maxTotal equal to the",
     "withdrawal. Everything lands,"
@@ -525,24 +531,24 @@
    "pos": "bottom"
   },
   {
-   "start": 84.32924651305683,
-   "end": 85.23127993855607,
+   "start": 85.03824651305682,
+   "end": 85.94027993855606,
    "lines": [
     "or nothing does."
    ],
    "pos": "bottom"
   },
   {
-   "start": 85.28127993855607,
-   "end": 87.61136350230414,
+   "start": 85.99027993855606,
+   "end": 88.32036350230413,
    "lines": [
     "Two transactions would leave a gap where"
    ],
    "pos": "bottom"
   },
   {
-   "start": 87.66136350230414,
-   "end": 90.81995333333332,
+   "start": 88.37036350230413,
+   "end": 91.5289533333333,
    "lines": [
     "funds have left Velocity",
     "but are not saved."
@@ -550,8 +556,8 @@
    "pos": "bottom"
   },
   {
-   "start": 91.71999999999998,
-   "end": 95.68661500998003,
+   "start": 92.42899999999999,
+   "end": 96.39561500998003,
    "lines": [
     "Decision three: a high-water",
     "mark, not per-trade bookkeeping."
@@ -559,8 +565,8 @@
    "pos": "bottom"
   },
   {
-   "start": 95.73661500998003,
-   "end": 98.97892239520958,
+   "start": 96.44561500998003,
+   "end": 99.68792239520958,
    "lines": [
     "plan_allocation offers",
     "only profit above the mark,"
@@ -568,8 +574,8 @@
    "pos": "bottom"
   },
   {
-   "start": 99.02892239520958,
-   "end": 103.31630666666666,
+   "start": 99.73792239520958,
+   "end": 104.02530666666667,
    "lines": [
     "rounds every amount down, and",
     "scales them under the cap."
@@ -577,8 +583,8 @@
    "pos": "bottom"
   },
   {
-   "start": 104.216,
-   "end": 107.90037013888889,
+   "start": 104.92499999999998,
+   "end": 108.60937013888888,
    "lines": [
     "Then allocate moves the mark,",
     "so a loss is never saved,"
@@ -586,16 +592,16 @@
    "pos": "bottom"
   },
   {
-   "start": 107.95037013888889,
-   "end": 111.33417333333333,
+   "start": 108.65937013888887,
+   "end": 112.04317333333331,
    "lines": [
     "and the same profit can't be saved twice."
    ],
    "pos": "bottom"
   },
   {
-   "start": 112.234,
-   "end": 115.1120106122449,
+   "start": 112.94299999999998,
+   "end": 115.82101061224489,
    "lines": [
     "The TypeScript copy runs",
     "against the same fixtures,"
@@ -603,16 +609,16 @@
    "pos": "bottom"
   },
   {
-   "start": 115.1620106122449,
-   "end": 118.05848952380951,
+   "start": 115.87101061224489,
+   "end": 118.7674895238095,
    "lines": [
     "so the preview always matches the chain."
    ],
    "pos": "bottom"
   },
   {
-   "start": 118.95899999999999,
-   "end": 122.94353727199353,
+   "start": 119.66799999999999,
+   "end": 123.65253727199354,
    "lines": [
     "The hardest problem: Velocity's",
     "devnet oracles stopped updating,"
@@ -620,8 +626,8 @@
    "pos": "bottom"
   },
   {
-   "start": 122.99353727199353,
-   "end": 126.99767809523807,
+   "start": 123.70253727199353,
+   "end": 127.70667809523808,
    "lines": [
     "so every order and withdrawal",
     "failed its margin check."
@@ -629,8 +635,8 @@
    "pos": "bottom"
   },
   {
-   "start": 127.89699999999999,
-   "end": 131.3394705668934,
+   "start": 128.606,
+   "end": 132.0484705668934,
    "lines": [
     "The fix uses Velocity's own",
     "permissionless instruction."
@@ -638,8 +644,8 @@
    "pos": "bottom"
   },
   {
-   "start": 131.3894705668934,
-   "end": 135.1644438095238,
+   "start": 132.0984705668934,
+   "end": 135.8734438095238,
    "lines": [
     "The Worker fetches a signed",
     "Pyth Pro price update,"
@@ -647,8 +653,8 @@
    "pos": "bottom"
   },
   {
-   "start": 136.065,
-   "end": 139.60126821705424,
+   "start": 136.774,
+   "end": 140.31026821705424,
    "lines": [
     "and the client posts it,",
     "after its ed25519 check,"
@@ -656,33 +662,33 @@
    "pos": "bottom"
   },
   {
-   "start": 139.65126821705425,
-   "end": 142.95926666666665,
+   "start": 140.36026821705426,
+   "end": 143.66826666666665,
    "lines": [
     "at the front of the same transaction."
    ],
    "pos": "bottom"
   },
   {
-   "start": 143.85899999999998,
-   "end": 148.347513130016,
+   "start": 144.56799999999998,
+   "end": 149.12453906810032,
    "lines": [
     "If that would push the transaction",
-    "past Solana's 1,232-byte limit,"
+    "past Solana's limit of 1,232 bytes,"
    ],
    "pos": "bottom"
   },
   {
-   "start": 148.39751313001602,
-   "end": 150.57911619047616,
+   "start": 149.17453906810033,
+   "end": 151.28811619047616,
    "lines": [
     "it is built without it."
    ],
    "pos": "bottom"
   },
   {
-   "start": 150.879,
-   "end": 155.0863857142857,
+   "start": 151.588,
+   "end": 155.706,
    "lines": [
     "The program suite runs the",
     "compiled program in LiteSVM."
@@ -690,8 +696,8 @@
    "pos": "top"
   },
   {
-   "start": 155.692,
-   "end": 160.89452666666668,
+   "start": 155.756,
+   "end": 160.95852666666667,
    "lines": [
     "Thirty tests: every scenario in",
     "the spec, plus the shared fixtures."
@@ -699,8 +705,8 @@
    "pos": "top"
   },
   {
-   "start": 163.45600000000005,
-   "end": 167.738020952381,
+   "start": 163.46900000000005,
+   "end": 167.751020952381,
    "lines": [
     "The app suite checks the",
     "TypeScript side: fourteen tests."
@@ -708,8 +714,8 @@
    "pos": "top"
   },
   {
-   "start": 169.13799999999998,
-   "end": 172.36002331428568,
+   "start": 169.15099999999998,
+   "end": 172.3730233142857,
    "lines": [
     "Next: automatic saving",
     "after each winning close,"
@@ -717,8 +723,8 @@
    "pos": "bottom"
   },
   {
-   "start": 172.4100233142857,
-   "end": 176.5547152380952,
+   "start": 172.4230233142857,
+   "end": 176.56771523809522,
    "lines": [
     "and a second venue behind",
     "this same perps interface."

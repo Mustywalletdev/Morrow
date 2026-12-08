@@ -174,35 +174,35 @@ after its ed25519 check,
 at the front of the same transaction.
 
 38
-00:02:24,568 --> 00:02:29,057
+00:02:24,568 --> 00:02:29,125
 If that would push the transaction
-past Solana's 1,232-byte limit,
+past Solana's limit of 1,232 bytes,
 
 39
-00:02:29,107 --> 00:02:31,288
+00:02:29,175 --> 00:02:31,288
 it is built without it.
 
 40
-00:02:31,588 --> 00:02:35,751
+00:02:31,588 --> 00:02:35,706
 The program suite runs the
 compiled program in LiteSVM.
 
 41
-00:02:35,801 --> 00:02:41,004
+00:02:35,756 --> 00:02:40,959
 Thirty tests: every scenario in
 the spec, plus the shared fixtures.
 
 42
-00:02:43,565 --> 00:02:47,847
+00:02:43,469 --> 00:02:47,751
 The app suite checks the
 TypeScript side: fourteen tests.
 
 43
-00:02:49,247 --> 00:02:52,469
+00:02:49,151 --> 00:02:52,373
 Next: automatic saving
 after each winning close,
 
 44
-00:02:52,519 --> 00:02:56,664
+00:02:52,423 --> 00:02:56,568
 and a second venue behind
 this same perps interface.
