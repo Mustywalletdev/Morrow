@@ -24,6 +24,12 @@ app/.localnet/
 # Raw recordings and build files for the videos (the final MP4s are committed)
 video/*/raw/
 video/*/clips/
-video/*/work/
+video/*/work/*
+!video/*/work/*.json
 video/remotion/node_modules/
 video/remotion/out/
+video/remotion/public/clips/
+video/remotion/public/vo/
+video/remotion/.agents/
+video/remotion/.claude/
+video/remotion/skills-lock.json

@@ -1,0 +1,802 @@
+{
+ "fps": 30,
+ "total": 153.93,
+ "segments": [
+  {
+   "clip": "s1-intro",
+   "src": 1.0,
+   "dur": 12.8,
+   "at": 0.0,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "s4-why",
+   "src": 11.0,
+   "dur": 9.8,
+   "at": 12.8,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "s2-hook",
+   "src": 4.0,
+   "dur": 11.9,
+   "at": 22.6,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "aha1-activate",
+   "src": 1.4,
+   "dur": 10.6,
+   "at": 34.5,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 39.9,
+     "t1": 44.1,
+     "cx": 560,
+     "cy": 640,
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "clip": "aha2-vault",
+   "src": 5.9,
+   "dur": 5.3,
+   "at": 45.1,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 46.1,
+     "t1": 50.4,
+     "cx": 960,
+     "cy": 600,
+     "s": 1.2
+    }
+   ]
+  },
+  {
+   "clip": "aha2-vault",
+   "src": 11.6,
+   "dur": 7.7,
+   "at": 50.4,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 50.4,
+     "t1": 57.8,
+     "cx": 960,
+     "cy": 600,
+     "s": 1.2
+    }
+   ]
+  },
+  {
+   "clip": "aha3-splits",
+   "src": 4.6,
+   "dur": 6.8,
+   "at": 58.1,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 58.9,
+     "t1": 64.7,
+     "cx": 1010,
+     "cy": 450,
+     "s": 1.35
+    }
+   ]
+  },
+  {
+   "clip": "aha4-trade",
+   "src": 2.0,
+   "dur": 8.9,
+   "at": 64.9,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 69.1,
+     "t1": 73.8,
+     "cx": 1388,
+     "cy": 430,
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "clip": "aha4-trade",
+   "src": 12.5,
+   "dur": 6.9,
+   "at": 73.8,
+   "captionPos": "top",
+   "zooms": [
+    {
+     "t0": 73.8,
+     "t1": 77.0,
+     "cx": 720,
+     "cy": 930,
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "clip": "aha4-trade",
+   "src": 21.4,
+   "dur": 1.4,
+   "at": 80.7,
+   "captionPos": "top",
+   "zooms": [
+    {
+     "t0": 80.7,
+     "t1": 82.1,
+     "cx": 1000,
+     "cy": 950,
+     "s": 1.35
+    }
+   ]
+  },
+  {
+   "clip": "aha4-trade",
+   "src": 22.8,
+   "dur": 2.5,
+   "at": 82.1,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 82.1,
+     "t1": 84.6,
+     "cx": 770,
+     "cy": 350,
+     "s": 1.2
+    }
+   ]
+  },
+  {
+   "clip": "aha4-trade",
+   "src": 22.8,
+   "dur": 7.13,
+   "at": 84.6,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 84.6,
+     "t1": 88.4,
+     "cx": 770,
+     "cy": 350,
+     "s": 1.2
+    },
+    {
+     "t0": 88.8,
+     "t1": 91.73,
+     "cx": 770,
+     "cy": 690,
+     "s": 1.35
+    }
+   ]
+  },
+  {
+   "clip": "aha5-vault",
+   "src": 1.3,
+   "dur": 9.1,
+   "at": 91.73,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 94.23,
+     "t1": 95.43,
+     "cx": 550,
+     "cy": 320,
+     "s": 1.35
+    },
+    {
+     "t0": 96.03,
+     "t1": 100.83,
+     "cx": 770,
+     "cy": 300,
+     "s": 1.3
+    }
+   ]
+  },
+  {
+   "clip": "s4-why",
+   "src": 3.0,
+   "dur": 6.9,
+   "at": 100.83,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "s2-hook",
+   "src": 16.9,
+   "dur": 8.2,
+   "at": 107.73,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 108.43,
+     "t1": 115.93,
+     "cx": 960,
+     "cy": 300,
+     "s": 1.5
+    }
+   ]
+  },
+  {
+   "clip": "s4-why",
+   "src": 14.2,
+   "dur": 7.7,
+   "at": 115.93,
+   "captionPos": "bottom",
+   "zooms": [
+    {
+     "t0": 116.13,
+     "t1": 118.73,
+     "cx": 500,
+     "cy": 240,
+     "s": 1.6
+    },
+    {
+     "t0": 118.93,
+     "t1": 123.63,
+     "cx": 1390,
+     "cy": 590,
+     "s": 1.6
+    }
+   ]
+  },
+  {
+   "clip": "s5-team",
+   "src": 5.2,
+   "dur": 13.4,
+   "at": 123.63,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "s6-vision",
+   "src": 1.0,
+   "dur": 5.4,
+   "at": 137.03,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "s6-vision",
+   "src": 9.9,
+   "dur": 3.7,
+   "at": 142.43,
+   "captionPos": "bottom",
+   "zooms": []
+  },
+  {
+   "clip": "s6-vision",
+   "src": 15.2,
+   "dur": 6.4,
+   "at": 146.13,
+   "captionPos": "bottom",
+   "zooms": []
+  }
+ ],
+ "clicks": [
+  {
+   "t": 40.547,
+   "x": 474.515625,
+   "y": 706.0,
+   "seg": 3,
+   "label": "Activate"
+  },
+  {
+   "t": 45.609,
+   "x": 1502.625,
+   "y": 153.0,
+   "seg": 4,
+   "label": "New vault"
+  },
+  {
+   "t": 47.355,
+   "x": 960.0,
+   "y": 341.0,
+   "seg": 4,
+   "label": "Name"
+  },
+  {
+   "t": 50.825,
+   "x": 803.328125,
+   "y": 436.0,
+   "seg": 5,
+   "label": "Child"
+  },
+  {
+   "t": 52.253,
+   "x": 960.0,
+   "y": 683.0,
+   "seg": 5,
+   "label": "Time-locked"
+  },
+  {
+   "t": 55.553,
+   "x": 960.0,
+   "y": 874.0,
+   "seg": 5,
+   "label": "Create vault"
+  },
+  {
+   "t": 59.574,
+   "x": 936.734375,
+   "y": 316.0,
+   "seg": 6,
+   "label": "Percent"
+  },
+  {
+   "t": 61.86,
+   "x": 1308.859375,
+   "y": 617.0,
+   "seg": 6,
+   "label": "Save splits"
+  },
+  {
+   "t": 69.652,
+   "x": 1388.0,
+   "y": 323.5,
+   "seg": 7,
+   "label": "Size"
+  },
+  {
+   "t": 72.206,
+   "x": 1388.0,
+   "y": 535.5,
+   "seg": 7,
+   "label": "Long"
+  },
+  {
+   "t": 74.364,
+   "x": 669.8671875,
+   "y": 996.5,
+   "seg": 8,
+   "label": "+4%"
+  },
+  {
+   "t": 75.979,
+   "x": 748.6953125,
+   "y": 996.5,
+   "seg": 8,
+   "label": "Set price"
+  },
+  {
+   "t": 81.278,
+   "x": 1119.34375,
+   "y": 1009.5,
+   "seg": 9,
+   "label": "Close"
+  },
+  {
+   "t": 87.879,
+   "x": 444.9609375,
+   "y": 540.0,
+   "seg": 11,
+   "label": "Confirm"
+  },
+  {
+   "t": 94.945,
+   "x": 549.328125,
+   "y": 320.0,
+   "seg": 12,
+   "label": "Maya's Future"
+  }
+ ],
+ "callouts": [
+  {
+   "at": 34.8,
+   "dur": 2.8,
+   "text": "Live on Solana devnet"
+  },
+  {
+   "at": 67.43,
+   "dur": 4.0,
+   "text": "Local fork \u00b7 real Velocity program"
+  },
+  {
+   "at": 88.9,
+   "dur": 2.7,
+   "text": "One transaction \u00b7 three vaults"
+  },
+  {
+   "at": 119.33,
+   "dur": 3.6,
+   "text": "Pyth price posted on-chain"
+  },
+  {
+   "at": 124.03,
+   "dur": 3.2,
+   "text": "github.com/Mustywalletdev/Morrow"
+  }
+ ],
+ "cues": [
+  {
+   "start": 0.5,
+   "end": 1.84,
+   "lines": [
+    "This is MORROW."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 1.89,
+   "end": 5.73,
+   "lines": [
+    "It saves part of every winning",
+    "trade for the people you love."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 5.78,
+   "end": 7.672,
+   "lines": [
+    "Close a trade in profit, tap once,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 7.722,
+   "end": 12.35,
+   "lines": [
+    "and a share of it moves into vaults",
+    "with rules that live on Solana."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 13.2,
+   "end": 16.94,
+   "lines": [
+    "Traders are good at making",
+    "money and bad at keeping it."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 16.99,
+   "end": 19.808,
+   "lines": [
+    "A good week usually ends",
+    "with bigger positions,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 19.858,
+   "end": 22.8,
+   "lines": [
+    "and the profit goes back into the market."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 22.85,
+   "end": 26.799,
+   "lines": [
+    "Taking money out means withdrawing,",
+    "moving and splitting it by hand,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 26.849,
+   "end": 29.51,
+   "lines": [
+    "right when you would rather keep trading."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 29.56,
+   "end": 31.73,
+   "lines": [
+    "So most people never do."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 31.78,
+   "end": 34.8,
+   "lines": [
+    "MORROW makes saving part of the trade."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 34.85,
+   "end": 38.57,
+   "lines": [
+    "Here is the live app on Solana devnet."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 39.95,
+   "end": 43.388,
+   "lines": [
+    "Activate once, and MORROW",
+    "records your starting point,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 43.438,
+   "end": 46.24,
+   "lines": [
+    "so only new profit ever counts."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 46.8,
+   "end": 50.04,
+   "lines": [
+    "Create a vault called Maya's Future,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 52.1,
+   "end": 55.14,
+   "lines": [
+    "locked until 2042."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 59.1,
+   "end": 62.51,
+   "lines": [
+    "Then send it ten percent of every win."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 64.95,
+   "end": 66.69,
+   "lines": [
+    "Now the payoff."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 66.74,
+   "end": 71.73,
+   "lines": [
+    "To control the price, we run Velocity's",
+    "real trading program on a local fork."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 71.78,
+   "end": 74.25,
+   "lines": [
+    "Open a 400 SOL long."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 74.3,
+   "end": 76.71,
+   "lines": [
+    "The price rises four percent."
+   ],
+   "pos": "top"
+  },
+  {
+   "start": 80.75,
+   "end": 85.45,
+   "lines": [
+    "Close the trade, and MORROW",
+    "sees $883 of new profit."
+   ],
+   "pos": "top"
+  },
+  {
+   "start": 85.5,
+   "end": 87.55,
+   "lines": [
+    "Save $220?"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 87.6,
+   "end": 88.5,
+   "lines": [
+    "One tap."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 88.55,
+   "end": 93.84,
+   "lines": [
+    "Settled, withdrawn and split across",
+    "three vaults, in a single transaction."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 96.03,
+   "end": 98.92,
+   "lines": [
+    "Maya's Future just grew."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 101.23,
+   "end": 102.85,
+   "lines": [
+    "Why it works."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 102.9,
+   "end": 106.978,
+   "lines": [
+    "MORROW reads your profit straight",
+    "from your Velocity account on-chain,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 107.028,
+   "end": 108.18,
+   "lines": [
+    "not from the app."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 108.23,
+   "end": 111.001,
+   "lines": [
+    "It saves only profit above your last high,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 111.051,
+   "end": 115.68,
+   "lines": [
+    "so after a loss nothing is",
+    "offered until you win it back."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 116.33,
+   "end": 119.886,
+   "lines": [
+    "And on devnet, every order",
+    "carries a fresh Pyth price,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 119.936,
+   "end": 123.54,
+   "lines": [
+    "signed and posted in the same transaction."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 124.23,
+   "end": 129.24,
+   "lines": [
+    "MORROW was built in three days",
+    "by one developer, Mustywalletdev:"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 129.29,
+   "end": 132.705,
+   "lines": [
+    "the Anchor program and its",
+    "thirty tests, the web app,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 132.755,
+   "end": 136.3,
+   "lines": [
+    "the Velocity integration and the edge API."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 137.43,
+   "end": 138.43,
+   "lines": [
+    "Next:"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 138.48,
+   "end": 141.867,
+   "lines": [
+    "optional automatic saving",
+    "after every winning close,"
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 141.917,
+   "end": 145.44,
+   "lines": [
+    "more venues, and",
+    "prediction-market winnings too."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 145.49,
+   "end": 148.55,
+   "lines": [
+    "Every win can leave",
+    "something for tomorrow."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 148.6,
+   "end": 151.55,
+   "lines": [
+    "Save from the wins, not the paycheck."
+   ],
+   "pos": "bottom"
+  },
+  {
+   "start": 151.6,
+   "end": 153.27,
+   "lines": [
+    "MORROW."
+   ],
+   "pos": "bottom"
+  }
+ ],
+ "nameCard": {
+  "at": 152.53,
+  "dur": 1.4
+ },
+ "scenes": [
+  {
+   "name": "Intro",
+   "at": 0.0
+  },
+  {
+   "name": "Hook",
+   "at": 12.8
+  },
+  {
+   "name": "Aha",
+   "at": 34.5
+  },
+  {
+   "name": "Why it works",
+   "at": 100.83
+  },
+  {
+   "name": "Team",
+   "at": 123.63
+  },
+  {
+   "name": "Vision",
+   "at": 137.03
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+1
+00:00:00,500 --> 00:00:01,840
+This is MORROW.
+
+2
+00:00:01,890 --> 00:00:05,730
+It saves part of every winning
+trade for the people you love.
+
+3
+00:00:05,780 --> 00:00:07,672
+Close a trade in profit, tap once,
+
+4
+00:00:07,722 --> 00:00:12,350
+and a share of it moves into vaults
+with rules that live on Solana.
+
+5
+00:00:13,200 --> 00:00:16,940
+Traders are good at making
+money and bad at keeping it.
+
+6
+00:00:16,990 --> 00:00:19,808
+A good week usually ends
+with bigger positions,
+
+7
+00:00:19,858 --> 00:00:22,800
+and the profit goes back into the market.
+
+8
+00:00:22,850 --> 00:00:26,799
+Taking money out means withdrawing,
+moving and splitting it by hand,
+
+9
+00:00:26,849 --> 00:00:29,510
+right when you would rather keep trading.
+
+10
+00:00:29,560 --> 00:00:31,730
+So most people never do.
+
+11
+00:00:31,780 --> 00:00:34,800
+MORROW makes saving part of the trade.
+
+12
+00:00:34,850 --> 00:00:38,570
+Here is the live app on Solana devnet.
+
+13
+00:00:39,950 --> 00:00:43,388
+Activate once, and MORROW
+records your starting point,
+
+14
+00:00:43,438 --> 00:00:46,240
+so only new profit ever counts.
+
+15
+00:00:46,800 --> 00:00:50,040
+Create a vault called Maya's Future,
+
+16
+00:00:52,100 --> 00:00:55,140
+locked until 2042.
+
+17
+00:00:59,100 --> 00:01:02,510
+Then send it ten percent of every win.
+
+18
+00:01:04,950 --> 00:01:06,690
+Now the payoff.
+
+19
+00:01:06,740 --> 00:01:11,730
+To control the price, we run Velocity's
+real trading program on a local fork.
+
+20
+00:01:11,780 --> 00:01:14,250
+Open a 400 SOL long.
+
+21
+00:01:14,300 --> 00:01:16,710
+The price rises four percent.
+
+22
+00:01:20,750 --> 00:01:25,450
+Close the trade, and MORROW
+sees $883 of new profit.
+
+23
+00:01:25,500 --> 00:01:27,550
+Save $220?
+
+24
+00:01:27,600 --> 00:01:28,500
+One tap.
+
+25
+00:01:28,550 --> 00:01:33,840
+Settled, withdrawn and split across
+three vaults, in a single transaction.
+
+26
+00:01:36,030 --> 00:01:38,920
+Maya's Future just grew.
+
+27
+00:01:41,230 --> 00:01:42,850
+Why it works.
+
+28
+00:01:42,900 --> 00:01:46,978
+MORROW reads your profit straight
+from your Velocity account on-chain,
+
+29
+00:01:47,028 --> 00:01:48,180
+not from the app.
+
+30
+00:01:48,230 --> 00:01:51,001
+It saves only profit above your last high,
+
+31
+00:01:51,051 --> 00:01:55,680
+so after a loss nothing is
+offered until you win it back.
+
+32
+00:01:56,330 --> 00:01:59,886
+And on devnet, every order
+carries a fresh Pyth price,
+
+33
+00:01:59,936 --> 00:02:03,540
+signed and posted in the same transaction.
+
+34
+00:02:04,230 --> 00:02:09,240
+MORROW was built in three days
+by one developer, Mustywalletdev:
+
+35
+00:02:09,290 --> 00:02:12,705
+the Anchor program and its
+thirty tests, the web app,
+
+36
+00:02:12,755 --> 00:02:16,300
+the Velocity integration and the edge API.
+
+37
+00:02:17,430 --> 00:02:18,430
+Next:
+
+38
+00:02:18,480 --> 00:02:21,867
+optional automatic saving
+after every winning close,
+
+39
+00:02:21,917 --> 00:02:25,440
+more venues, and
+prediction-market winnings too.
+
+40
+00:02:25,490 --> 00:02:28,550
+Every win can leave
+something for tomorrow.
+
+41
+00:02:28,600 --> 00:02:31,550
+Save from the wins, not the paycheck.
+
+42
+00:02:31,600 --> 00:02:33,270
+MORROW.
