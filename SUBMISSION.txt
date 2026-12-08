@@ -1,0 +1,213 @@
+MORROW
+Save part of every winning trade for the people you love, in one tap.
+
+Solana Perps and Prediction Markets Hackathon submission
+
+
+SHORT DESCRIPTION
+
+MORROW turns trading wins into savings. Close a profitable perps trade on Velocity and one tap settles, withdraws and
+splits part of the profit into on-chain vaults for your child, your home or a rainy day. It runs as one Solana
+transaction, and you keep your keys.
+
+
+DESCRIPTION
+
+MORROW is a savings layer for perpetual-futures traders on Solana. It sits beside a trading account on Velocity, a
+perpetuals exchange on Solana. When a trade closes in profit, one tap moves part of that profit into purpose vaults.
+The rules are enforced by an on-chain program.
+
+The problem
+
+Perps traders are often good at making money and bad at keeping it.
+
+  - Profit goes back into the market. A good week usually ends with bigger positions. Gains that were never taken off
+    the table are lost in the next drawdown.
+  - Taking money out is tedious. Settle the PnL, withdraw collateral, send it somewhere safe, split it between goals:
+    several steps, and they come at the moment a trader would rather keep trading.
+  - There is no commitment device. Money moved to "savings" in the same wallet is one click from being traded again.
+    Nothing protects a child's fund from a bad night.
+  - Venues have no reason to help. Their business is volume. None of them helps traders keep what they win.
+
+Perps volume on Solana is at record levels, and much of it is retail. More people than ever are trading leveraged
+products on-chain, and none of the venues gives them a habit of saving.
+
+The solution
+
+MORROW makes saving part of the trade itself.
+
+  1. Activate. MORROW reads your realized PnL directly from your Velocity account and records it as your high-water
+     mark. Profit made before you joined never counts.
+  2. Create purpose vaults. For example "Maya's Future", "First home" or "Rainy day". Each vault has its own
+     withdrawal rule.
+  3. Choose your splits. For example 10%, 10% and 5% of every new profit. The rest stays in your trading account.
+  4. Trade as normal. When you close a position above your high-water mark, MORROW asks:
+     "Save $220.81? Send $88.32 to Maya's Future, $88.32 to First home, $44.16 to Rainy day."
+  5. Confirm once. A single transaction settles the PnL on Velocity, withdraws exactly the saved amount, splits it into
+     the vaults and raises the high-water mark. Either every step happens or none does.
+
+After a losing trade, nothing is offered until you are back above your previous best, and then only the new profit.
+The same dollar can never be saved twice.
+
+Vault rules, enforced on-chain
+
+  Flexible      The owner can withdraw at any time.
+  Time-locked   The owner can withdraw only after the unlock date.
+  Beneficiary   Only the named beneficiary can withdraw, never the owner, and only after the unlock date.
+
+Anyone can deposit into any vault, so a grandparent can add to a grandchild's fund from a shared link. Money leaves a
+vault only through the program's withdraw instruction, under that vault's rule.
+
+MORROW never holds keys and never moves money on its own. Every save is a transaction the trader signs.
+
+
+WHAT WE BUILT DURING THE HACKATHON
+
+Everything was written between 6 and 8 December 2026.
+
+On-chain program (Anchor, Rust), deployed on Solana devnet
+
+  - Six instructions: init_user, create_vault, set_splits, allocate, deposit and withdraw.
+  - The program reads realized profit directly from the owner's Velocity account instead of trusting the app. Before
+    using the number, it checks the owning program, the account address, the exact size, the discriminator, the
+    authority and the sub-account. If Velocity changes its layout, the check fails closed.
+  - Bounded transfers: allocate never moves more than was withdrawn from Velocity in the same transaction.
+  - High-water-mark accounting with floor rounding and proportional scaling under the cap. A loss is never saved, and
+    the same profit can't be saved twice.
+  - Vault funds sit in program-owned token accounts and leave only through withdraw, under the vault's rule.
+
+Tests
+
+  - 30 program tests that run the compiled program in-process. They cover onboarding, vaults, splits, a win, double
+    allocation, loss and recovery, partial closes, the cap, rounding, deposits, all three withdrawal rules, forged or
+    misordered accounts, and vault isolation.
+  - 14 app tests that check the TypeScript allocation maths against the same fixture file as the program, so the
+    preview a user sees always matches what the chain does.
+  - 6 Rust unit tests for the allocation maths.
+
+The one-tap transaction
+
+One atomic transaction combines the compute budget, a fresh signed Pyth price (on devnet), Velocity's settle and
+withdraw, and MORROW's allocate into each vault. It is checked against Solana's 1,232-byte limit; if the price update
+would push it over, the transaction is rebuilt without it.
+
+Devnet trading despite a stalled price feed
+
+Velocity's devnet price feed stopped updating during the hackathon, so every devnet order and withdrawal failed its
+margin check. MORROW fixes this without waiting: each order starts by posting a fresh, Pyth-signed price through
+Velocity's own permissionless instruction, in the same transaction.
+
+Local fork of Velocity
+
+An in-process Solana environment runs Velocity's real program, copied from devnet, next to MORROW's, with a
+controllable price and a small market maker. The unchanged web app runs against it. A script plays the whole story and
+prints every transaction:
+  - onboarding;
+  - a profitable trade and the one-tap save;
+  - a grandparent's deposit and rejected withdrawals;
+  - a loss and the recovery.
+
+Web app
+
+  - A landing page with the brand artwork, purpose pillars, a live price chart and a globe.
+  - A trading page with live candles for five markets, an order ticket, collateral and realized PnL.
+  - Vault creation, vault detail pages with history, split settings, and guided onboarding.
+  - Live protocol statistics read from the chain.
+  - A one-click devnet test wallet, plus support for Phantom, Solflare and Backpack.
+  - Clean structure: pages hold no logic, and Velocity is reached only through a venue interface, so a second exchange
+    can be added without touching the rest of the app.
+
+Edge server
+
+  - A Cloudflare Worker serves the app and a small API: market data, signed Pyth price updates and an RPC relay.
+  - API keys stay on the server and never reach the browser.
+
+Delivery
+
+  - Continuous integration builds, tests and deploys both the program and the website.
+  - Detailed documentation and a devnet run log with every transaction.
+  - A pitch video and a code-only technical walkthrough.
+
+
+HOW IT WORKS
+
+Eligible profit is realized PnL minus the high-water mark, or zero if that is negative. Each vault receives its
+percentage of the eligible profit, rounded down. If the total would exceed the amount withdrawn, every share is scaled
+down to fit. The high-water mark then moves up to the realized PnL that was used.
+
+Example: a $1,000 realized gain with splits of 10%, 10% and 5% sends $100, $100 and $50 to the three vaults, and the
+mark moves up by $1,000. Running it again saves nothing.
+
+
+WHY SOLANA
+
+Saving from a trade only works if it costs almost nothing and happens in the same moment as the trade.
+
+  - Atomic composition. Velocity's settle and withdraw and MORROW's three-way split fit in one transaction. It
+    confirms in about a second for a fraction of a cent, so saving $5 from a small win makes as much sense as saving
+    $500 from a big one. Two separate transactions would leave a gap where funds have left the exchange but are not
+    yet saved.
+  - Readable state. Velocity's accounts are public, so MORROW's program reads a trader's realized profit directly from
+    chain state instead of trusting an app or an off-chain report.
+  - Programs can own funds. A program-owned account with rules in code makes a beneficiary vault trustworthy without a
+    custodian. The owner cannot quietly take back a child's fund.
+  - Signed prices in the same transaction. Pyth prices can be verified and posted in the same transaction that uses
+    them, which kept devnet trading working when the exchange's own feed stopped.
+
+
+WHAT IS LIVE AND WHAT IS SIMULATED
+
+Live on Solana devnet:
+  - the MORROW program;
+  - activation, vaults, splits, deposits and withdrawals, including an on-chain rejection when an owner tries to
+    withdraw from a beneficiary vault;
+  - trading with posted Pyth prices;
+  - market data and usage statistics.
+
+On the local fork:
+  - the profitable close and the one-tap save.
+
+Velocity's devnet market fills far from the reference price, so a devnet round trip always loses money and cannot
+produce the profit a save needs. The fork runs Velocity's real program; only the price feed and a small market maker
+are simulated. The videos, the app and the documentation all say so.
+
+Not claimed: mainnet deployment, a devnet profit, automatic saving, or any roadmap item as built.
+
+
+CHALLENGES
+
+  - A stalled devnet price feed. We traced failing orders to stale oracle accounts and posted fresh, Pyth-signed
+    prices at the front of our own transactions.
+  - Transaction size. The price update, Velocity's steps and a three-vault split all have to fit in 1,232 bytes, so the
+    builder measures the transaction and falls back gracefully.
+  - No profit on devnet. Rather than fake a result, we built a fork that runs Velocity's real program with a
+    controllable price, and we label it clearly.
+  - Trusting nothing from the client. Reading another protocol's account safely means validating every property of it,
+    so no one can pass in a forged profit.
+  - Keeping the preview honest. The app and the program share one set of test fixtures, so the "Save $X?" prompt
+    always equals what the chain moves.
+
+
+WHAT'S NEXT
+
+  - Automatic saving: an opt-in standing instruction that saves after each profitable close.
+  - More exchanges behind the same venue interface, and prediction-market winnings as a second source of profit.
+  - Mainnet on Velocity once its markets and price feeds are live there, after an external audit.
+  - Yield on vault balances, recurring deposits, several beneficiaries per vault and guardian recovery.
+
+
+TEAM
+
+Mustywalletdev built every part:
+  - product and design;
+  - the on-chain program and its tests;
+  - the Velocity and Pyth integration and the local fork;
+  - the web app, the edge server, deployment and both videos.
+
+
+SECURITY
+
+  - Devnet only. There is no mainnet deployment, and no mainnet keys or funds.
+  - No keys are stored in the code. Realized profit is read and validated on-chain, transfers are capped by the amount
+    withdrawn, and vault funds move only under their rules.
+  - The program has not been audited yet. An external audit comes before any mainnet use.
